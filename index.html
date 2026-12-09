@@ -651,7 +651,6 @@ function modeSheet(){const pv=(bg,fg,c2)=>`<span class="pv" style="background:${
   <p class="note">Otomatis mengikuti pengaturan terang/gelap di perangkat Anda.</p>
   <h2>Bahasa</h2><div class="seg"><button data-lang="id" aria-pressed="${(S.lang||'id')==='id'}"><span data-notr>Indonesia</span></button><button data-lang="en" aria-pressed="${S.lang==='en'}"><span data-notr>English</span></button></div>
   <h2>Data</h2><button class="rowbtn" data-backup><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z"/><path d="M4 7v10c0 1.7 3.6 3 8 3s8-1.3 8-3V7M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span>Cadangkan &amp; pulihkan data<small>${S.lastBackup?'Cadangan terakhir: '+fmtD(S.lastBackup):'Belum pernah dicadangkan'}</small></span></button>
-  <button class="rowbtn" data-pxset2 style="margin-top:8px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg><span>${T('Harga otomatis investasi','Live investment prices')}<small>${pxBase()?T('Terhubung','Connected'):T('Belum diatur','Not set up')}</small></span></button>
   <button class="rowbtn" data-export style="margin-top:8px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M8.5 12.5l3 4M11.5 12.5l-3 4M14 16.5h2"/></svg><span>${T('Ekspor data','Export data')}<small>${T('Excel yang rapi atau CSV','Formatted Excel or CSV')}</small></span></button>
   <button class="rowbtn" data-reset style="margin-top:8px;color:var(--neg)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Reset semua data<small>Hapus semua kartu, transaksi, target, dan anggaran</small></span></button>`};
   draw();scrim.classList.add('open');
@@ -1236,8 +1235,8 @@ function invVal(a){const q=sharesOf(a),pr=priceOf(a);const v=q*pr.p,c=q*(a.avg||
 function invTotals(){let v=0,c=0,d=0,known=0;const by={};for(const a of S.inv||[]){const x=invVal(a);v+=x.v;c+=x.c;d+=x.day;by[a.kind]=(by[a.kind]||0)+x.v;if(!x.pr.none)known++}return{v,c,pl:v-c,plp:c?(v-c)/c:0,day:d,by,known}}
 function netWorth(){let cash=0,debt=0;for(const c of S.cards){if(c.kind==='credit')debt+=cardMonth(c,today).used;else cash+=bal(c)}const inv=invTotals().v,goals=(S.goals||[]).reduce((x,g)=>x+saved(g),0);return{cash,debt,inv,goals,net:cash+inv+goals-debt}}
 let pxBusy=false,pxErr='',pxTimer=null;
-const DEF_PX=/^yudist32\.github\.io$/i.test(location.hostname)?'https://dompet-harga.yudis4636.workers.dev':'';
-const pxBase=()=>String(S.pxUrl==null?DEF_PX:S.pxUrl).trim().replace(/\/+$/,'');
+const DEF_PX='https://dompet-harga.yudis4636.workers.dev';
+const pxBase=()=>DEF_PX;
 async function fetchPx(force){const syms=[...new Set((S.inv||[]).filter(a=>!(a.manual>0)).map(symOf).filter(Boolean))];if(!syms.length||!pxBase()||pxBusy)return;
   if(!force&&S.pxAt&&Date.now()-S.pxAt<55000)return;pxBusy=true;pxErr='';if(ui.v==='goals'&&(ui.aseg||'inv')==='inv')updPxStatus();
   try{const r=await fetch(pxBase()+'/q?s='+encodeURIComponent(syms.join(',')),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();
