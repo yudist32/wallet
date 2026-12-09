@@ -817,7 +817,8 @@ const tabsEl=document.querySelector('.tabs'),ind=tabsEl.querySelector('.tind');
 function bindStack(){const st=app.querySelector('.stack');if(!st)return;const slots=[...st.querySelectorAll('.slot')];const n=slots.length;const below=[...app.querySelectorAll('.stack ~ *')];
   let pid=null,y0=0,x0=0,dragging=false,dir=0,suppress=false,raf=0,cur=0;
   const rub=d=>d>0?d*.5/(1+d/380):d*.25/(1+(-d)/300);
-  const place=(r,spring)=>{cur=r;const tr=spring?'transform .7s cubic-bezier(.22,1.5,.4,1)':'none';const step=n>1?Math.min(.3,.9/(n-1)):0;let last=0;
+  let wd=0;const watch=()=>{clearTimeout(wd);wd=setTimeout(()=>{if(pid===null&&!dragging&&cur)place(0,true)},1200)};
+  const place=(r,spring)=>{cur=r;watch();const tr=spring?'transform .7s cubic-bezier(.22,1.5,.4,1)':'none';const step=n>1?Math.min(.3,.9/(n-1)):0;let last=0;
     slots.forEach((el,i)=>{const t=r>0?r*(1-step*(n-1-i)):r*(.6+.4*(n>1?i/(n-1):1));last=t;el.style.transition=tr;el.style.transform=Math.abs(t)<.5?'':`translateY(${t.toFixed(1)}px)`});
     below.forEach(el=>{el.style.transition=tr;el.style.transform=Math.abs(last)<.5?'':`translateY(${last.toFixed(1)}px)`})};
   const pullable=()=>st.classList.toggle('pull',app.scrollTop<=0);pullable();
@@ -827,8 +828,12 @@ function bindStack(){const st=app.querySelector('.stack');if(!st)return;const sl
     if(!dragging){if(Math.abs(dy)<6||Math.abs(dy)<Math.abs(dx))return;if(app.scrollTop>0&&dy>0){pid=null;return}dragging=true;dir=dy>0?1:-1;try{st.setPointerCapture(pid)}catch(_){}}
     if(dir<0&&app.scrollTop>=0&&dy<0&&st.classList.contains('pull')&&app.scrollHeight>app.clientHeight+4){app.scrollTop=Math.max(0,-dy);return}
     cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>place(rub(dy),false))});
-  const end=e=>{if(e.pointerId!==pid)return;pid=null;if(dragging){suppress=true;setTimeout(()=>suppress=false,60);place(0,true)}dragging=false};
-  st.addEventListener('pointerup',end);st.addEventListener('pointercancel',end);
+  const end=e=>{if(e&&pid!==null&&e.pointerId!==pid)return;pid=null;cancelAnimationFrame(raf);if(dragging||cur){if(dragging){suppress=true;setTimeout(()=>suppress=false,60)}place(0,true)}dragging=false};
+  st.addEventListener('pointerup',end);st.addEventListener('pointercancel',end);st.addEventListener('lostpointercapture',end);
+  const fin=()=>end(null);st.addEventListener('touchend',fin,{passive:true});st.addEventListener('touchcancel',fin,{passive:true});
+  if(app._stackReset){document.removeEventListener('visibilitychange',app._stackReset);removeEventListener('pointerup',app._stackUp,true);removeEventListener('blur',app._stackUp)}
+  app._stackReset=()=>{if(document.hidden)fin()};app._stackUp=()=>{if(pid!==null||dragging||cur)setTimeout(fin,0)};
+  document.addEventListener('visibilitychange',app._stackReset);addEventListener('pointerup',app._stackUp,true);addEventListener('blur',app._stackUp);
   st.addEventListener('click',e=>{if(suppress){e.stopPropagation();e.preventDefault();suppress=false}},true);
 }
 function moveInd(){const b=tabsEl.querySelector('[aria-current=page]');if(!b){ind.style.width='0';return}const tr=tabsEl.getBoundingClientRect(),br=b.getBoundingClientRect();
