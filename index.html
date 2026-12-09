@@ -1136,7 +1136,7 @@ function invSheet(a){const ed=!!a;let kind=a?a.kind:'crypto',sres=[],st=null,dCo
       ${pxBase()?'':`<p class="note" style="margin:6px 0 0">${T('Pencarian dan harga otomatis butuh sumber harga.','Search and live prices need a price source.')} <button type="button" class="lnk" data-pxin style="color:var(--acc);padding:0;min-height:0">${T('Atur sekarang','Set up now')} ›</button></p>`}</div>
       <p class="note" style="margin:-2px 0 8px">${T('Atau pilih jenis dan isi sendiri:','Or choose a type and fill it in:')}</p>`}<form id="fi" novalidate>
     <div class="cats" id="iK" ${ed?'style="pointer-events:none;opacity:.6"':''}>${Object.keys(AK).map(k=>`<button type="button" data-ik="${k}" aria-pressed="${k===kind}"><i style="background:${AK[k].c}"></i>${esc(akL(k))}</button>`).join('')}</div>
-    ${K.code?`<div class="f"><label for="iC">${kind==='idx'?T('Kode saham','Stock code'):kind==='crypto'?T('Kode koin','Coin symbol'):kind==='fx'?T('Kode mata uang','Currency code'):T('Kode (ticker)','Ticker')}</label><input id="iC" autocomplete="off" autocapitalize="characters" placeholder="${T('mis. ','e.g. ')+K.ph}" value="${esc(dCode)}"></div>`:''}
+    ${K.code?`<div class="f"><label for="iC">${kind==='idx'?T('Kode saham','Stock code'):kind==='crypto'?T('Kode koin','Coin symbol'):kind==='fx'?T('Kode mata uang','Currency code'):T('Kode (ticker)','Ticker')}</label><input id="iC" autocomplete="off" autocapitalize="characters" placeholder="${T('mis. ','e.g. ')+K.ph}" value="${esc(dCode)}"><div class="sug" id="iS3" role="listbox"></div></div>`:''}
     <div class="f"><label for="iN">${T('Nama','Name')} ${K.code?'<span style="font-weight:500">('+T('opsional','optional')+')</span>':''}</label><input id="iN" maxlength="40" autocomplete="off" placeholder="${kind==='manual'?T('mis. Reksa Dana Pasar Uang','e.g. Money market fund'):kind==='gold'?T('mis. Emas Antam','e.g. Gold bar'):''}" value="${esc(dName)}"></div>
     <div class="row2"><div class="f"><label for="iQ">${T('Jumlah','Quantity')} (${esc(akU(kind))})</label><input id="iQ" inputmode="decimal" autocomplete="off" placeholder="0" value="${a?String(a.qty).replace('.',','):''}"></div>
     <div class="f"><label for="iA">${T('Harga beli rata-rata','Average buy price')} / ${kind==='idx'?T('lembar','share'):esc(akU(kind).replace(/s$/,''))}</label><input id="iA" inputmode="numeric" autocomplete="off" placeholder="Rp" value="${a&&a.avg?Math.round(a.avg).toLocaleString('id-ID'):''}"></div></div>
@@ -1156,19 +1156,24 @@ function invSheet(a){const ed=!!a;let kind=a?a.kind:'crypto',sres=[],st=null,dCo
     const kindOf=x=>/\.JK$/i.test(x.s)?'idx':x.t==='CRYPTOCURRENCY'?'crypto':x.t==='CURRENCY'?'fx':(x.s==='GC=F'?'gold':x.s==='SI=F'?'silver':'global');
     const codeOf=(x,k)=>k==='idx'?x.s.replace(/\.JK$/i,''):k==='crypto'?x.s.replace(/-USD$/i,''):k==='fx'?(/IDR=X$/i.test(x.s)?x.s.replace(/IDR=X$/i,''):x.s):x.s;
     const pick=x=>{const k=kindOf(x);kind=k;dCode=(k==='gold'||k==='silver')?'':codeOf(x,k);dName=x.n;dQ='';draw();const nq=sheet.querySelector('#iQ');if(nq)nq.focus()};
-    if(qs&&box&&pxBase()){const run=async()=>{const v=qs.value.trim();dQ=v;if(v.length<2){box.classList.remove('on');return}
-        box.innerHTML=`<small>${T('Mencari…','Searching…')}</small>`;box.classList.add('on');
+    const hook=(inp,bx,isQ)=>{if(!inp||!bx||!pxBase())return;let res=[],tm=null;
+      const run=async()=>{const v=inp.value.trim();if(isQ)dQ=v;if(v.length<2){bx.classList.remove('on');return}
+        bx.innerHTML=`<small>${T('Mencari…','Searching…')}</small>`;bx.classList.add('on');
         try{const r=await fetch(pxBase()+'/search?q='+encodeURIComponent(v));const j=await r.json();
-          sres=(j.r||[]).filter(x=>['EQUITY','ETF','MUTUALFUND','CRYPTOCURRENCY','CURRENCY','INDEX'].includes(x.t)||x.s==='GC=F'||x.s==='SI=F');
-          const local=/^(emas|gold|antam|logam mulia)/i.test(v)?[{s:'GC=F',n:T('Emas (harga spot per gram)','Gold (spot price per gram)'),t:'GOLD',e:'Spot'}]:/^(perak|silver)/i.test(v)?[{s:'SI=F',n:T('Perak (harga spot per gram)','Silver (spot price per gram)'),t:'SILVER',e:'Spot'}]:[];
-          sres=local.concat(sres.filter(x=>x.s!=='GC=F'&&x.s!=='SI=F')).slice(0,10);
-          if(qs.value.trim()!==v)return;
-          box.innerHTML=sres.length?sres.map((x,i)=>{const k=kindOf(x);return`<button type="button" data-si="${i}"><i style="background:${AK[k].c}"></i><span style="min-width:0"><b>${esc(k==='gold'||k==='silver'?x.n:x.s)}</b>${k==='gold'||k==='silver'?'':' · '+esc(x.n)}<small style="display:block;color:var(--mut);font-weight:500">${esc(akL(k))}${x.e?' · '+esc(x.e):''}</small></span></button>`}).join(''):`<small>${T('Tidak ditemukan. Coba kata lain, atau pilih jenis di bawah dan isi kodenya sendiri.','Nothing found. Try another word, or choose a type below and type the code.')}</small>`}
-        catch(e){box.innerHTML=`<small>${T('Gagal mencari. Cek internet.','Search failed. Check your connection.')}</small>`}};
-      qs.addEventListener('input',()=>{clearTimeout(st);st=setTimeout(run,350)});
-      qs.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(st);run()}});
-      box.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-si]');if(!b)return;e.preventDefault();const sw=ev=>{ev.stopPropagation();ev.preventDefault()};document.addEventListener('click',sw,{capture:true,once:true});setTimeout(()=>document.removeEventListener('click',sw,true),600);pick(sres[+b.dataset.si])});
-      box.addEventListener('click',e=>{const b=e.target.closest('[data-si]');if(b)pick(sres[+b.dataset.si])});}
+          let L=(j.r||[]).filter(x=>['EQUITY','ETF','MUTUALFUND','CRYPTOCURRENCY','CURRENCY','INDEX'].includes(x.t)||x.s==='GC=F'||x.s==='SI=F');
+          const local=/^(emas|gold|antam|logam mulia|xau)/i.test(v)?[{s:'GC=F',n:T('Emas (harga spot per gram)','Gold (spot price per gram)'),t:'GOLD',e:'Spot'}]:/^(perak|silver|xag)/i.test(v)?[{s:'SI=F',n:T('Perak (harga spot per gram)','Silver (spot price per gram)'),t:'SILVER',e:'Spot'}]:[];
+          L=local.concat(L.filter(x=>x.s!=='GC=F'&&x.s!=='SI=F'));
+          if(!isQ)L.sort((x,y)=>(kindOf(y)===kind)-(kindOf(x)===kind));
+          res=L.slice(0,10);
+          if(inp.value.trim()!==v)return;
+          bx.innerHTML=res.length?res.map((x,i)=>{const k=kindOf(x);return`<button type="button" data-si="${i}"><i style="background:${AK[k].c}"></i><span style="min-width:0"><b>${esc(k==='gold'||k==='silver'?x.n:x.s)}</b>${k==='gold'||k==='silver'?'':' · '+esc(x.n)}<small style="display:block;color:var(--mut);font-weight:500">${esc(akL(k))}${x.e?' · '+esc(x.e):''}</small></span></button>`}).join(''):`<small>${isQ?T('Tidak ditemukan. Coba kata lain, atau pilih jenis di bawah dan isi kodenya sendiri.','Nothing found. Try another word, or choose a type below and type the code.'):T('Tidak ada saran. Kode tetap bisa disimpan apa adanya.','No suggestions. The code can still be saved as typed.')}</small>`}
+        catch(e){bx.innerHTML=`<small>${T('Gagal mencari. Cek internet.','Search failed. Check your connection.')}</small>`}};
+      inp.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(run,350)});
+      inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&isQ){e.preventDefault();clearTimeout(tm);run()}});
+      inp.addEventListener('blur',()=>setTimeout(()=>bx.classList.remove('on'),250));
+      bx.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-si]');if(!b)return;e.preventDefault();const sw=ev=>{ev.stopPropagation();ev.preventDefault()};document.addEventListener('click',sw,{capture:true,once:true});setTimeout(()=>document.removeEventListener('click',sw,true),600);pick(res[+b.dataset.si])});
+      bx.addEventListener('click',e=>{const b=e.target.closest('[data-si]');if(b)pick(res[+b.dataset.si])});};
+    hook(qs,box,true);if(!ed&&!['gold','silver','manual'].includes(kind))hook(iC,q('#iS3'),false);
     q('#iDel')?.addEventListener('click',()=>{const old=JSON.stringify(S.inv);S.inv=S.inv.filter(x=>x.id!==a.id);save();close();render();toast(T('Aset dihapus','Asset deleted'),()=>{S.inv=JSON.parse(old);save();render()})});
     q('#fi').addEventListener('submit',e=>{e.preventDefault();const n=v=>Number(String(v||'').replace(/\D/g,''));const err=m=>{q('#iE').textContent=m};
       const code=iC?iC.value.trim().toUpperCase():'';const qr=(q('#iQ').value||'').trim();const qv=qr.includes(',')?parseFloat(qr.replace(/\./g,'').replace(',','.'))||0:parseFloat(qr)||0;
