@@ -9,8 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Dompet">
-<meta name="theme-color" content="#eef0f6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#05050a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" id="tcolor" content="#f3eff5">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -420,6 +419,8 @@ body{background:transparent}
 html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 input,select,textarea{font-size:max(16px,1em)!important}
 .amt input{font-size:36px!important}
+:root{--topc:light-dark(#f3eff5,#0b0a12)}
+body::after{content:"";position:fixed;top:0;left:0;right:0;height:160px;z-index:-1;pointer-events:none;background:linear-gradient(var(--topc) 0,color-mix(in srgb,var(--topc) 70%,transparent) 45%,transparent)}
 .tabs .tind{position:absolute;top:6px;bottom:6px;left:0;width:0;border-radius:26px;background:light-dark(rgb(0 0 0/.07),rgb(255 255 255/.13));box-shadow:inset 0 1px 0 var(--hl);transition:transform .5s cubic-bezier(.34,1.36,.5,1),width .5s cubic-bezier(.34,1.36,.5,1);pointer-events:none;z-index:0}
 .tabs .tind.noanim{transition:none}
 .tabs button{position:relative;z-index:1}
@@ -518,7 +519,7 @@ function txRows(list,ctx){
       const[c,col]=CATS[t.cat]||CATS.lainnya;return`<button class="tx" data-tx="${esc(t.id)}"><span class="ic" style="background:${col}22;color:${col}">${esc(ini(c))}</span><span><div class="t">${esc(t.note||c)}</div><div class="s">${esc(c)} · ${esc(cardName(t.card))}</div></span><span class="a num ${t.type==='in'?'in':''}">${t.type==='in'?'+':'−'}${rp(t.amt)}</span></button>`}).join('')+'</div>'}).join('');
 }
 const MODES={auto:'Otomatis',light:'Terang',dark:'Gelap'};
-const applyMode=()=>{const r=document.documentElement,m=S.mode;if(m==='light'||m==='dark'){r.dataset.mode=m;r.style.setProperty('color-scheme',m,'important')}else{delete r.dataset.mode;r.style.removeProperty('color-scheme')}};
+const applyMode=()=>{setTimeout(syncTC,0);const r=document.documentElement,m=S.mode;if(m==='light'||m==='dark'){r.dataset.mode=m;r.style.setProperty('color-scheme',m,'important')}else{delete r.dataset.mode;r.style.removeProperty('color-scheme')}};
 if(window.MutationObserver){const modeMO=new MutationObserver(()=>{const m=S.mode;if((m==='light'||m==='dark')&&(document.documentElement.dataset.mode!==m||document.documentElement.style.getPropertyValue('color-scheme')!==m))applyMode()});modeMO.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-mode','style','class']})}
 const MODEB=()=>`<button class="rb" data-themebtn aria-label="Pengaturan" style="width:44px;height:44px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>`;
 const fmtD=s=>{const d=pd(s);return d.getDate()+' '+BULAN[d.getMonth()]+' '+d.getFullYear()};
@@ -575,6 +576,8 @@ function resetSheet(){
     ui.open=null;ui.hi=null;ui.kind='debit';det.innerHTML='';syncCats();save();close();ui.anim=true;render();
     toast('Semua data sudah dihapus',()=>{S=JSON.parse(old);syncCats();save();ui.anim=true;render()})});
 }
+function syncTC(){const m=S.mode==='light'||S.mode==='dark'?S.mode:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');const c=m==='dark'?'#0b0a12':'#f3eff5';const t=document.getElementById('tcolor');if(t&&t.content!==c)t.content=c}
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncTC)}catch(e){}
 function modeSheet(){const pv=(bg,fg,c2)=>`<span class="pv" style="background:${bg}"><i style="background:${fg};width:60%"></i><i style="background:${c2}"></i><i style="background:${c2};width:80%"></i></span>`;
   const draw=()=>{const m=S.mode||'auto';sheet.innerHTML=`<div class="grab"></div><h3>Pengaturan</h3><h2 style="margin-top:4px">Tampilan</h2><div class="mopt">
   <button data-md="auto" aria-pressed="${m==='auto'}"><span class="pv" style="background:linear-gradient(135deg,#fff 50%,#0c0c0e 50%)"><i style="background:#888;width:60%"></i><i style="background:#999"></i><i style="background:#999;width:80%"></i></span>Otomatis</button>
