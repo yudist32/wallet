@@ -54,6 +54,7 @@ h2{font-size:17px;font-weight:700;margin:26px 0 10px;letter-spacing:-.01em}
 .seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.12)}
 .note{font-size:13px;color:var(--mut);margin:4px 0 0}
 </style>
+<div class="sbar" aria-hidden="true"></div>
 <main class="app" id="app" aria-live="polite"></main>
 <div id="det"></div>
 
@@ -332,7 +333,7 @@ button.cat[aria-pressed=true]::after{content:"";position:absolute}
 .nc{background:var(--glass);border:1px solid var(--gb)}
 .nc input{background:light-dark(rgb(255 255 255/.7),rgb(0 0 0/.25))}
 .go{border-radius:16px;box-shadow:0 10px 22px -12px rgb(0 0 0/.5),inset 0 1px 0 rgb(255 255 255/.25)}
-.tabs{bottom:calc(12px + env(safe-area-inset-bottom));width:min(420px,calc(100% - 24px));border-radius:32px;padding:6px;border:1px solid var(--gb);background:var(--glass2);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);transform:translateX(-50%) translateZ(0);box-shadow:0 16px 40px -14px rgb(0 0 0/.35),inset 0 1px 0 var(--hl);grid-template-columns:1fr 1fr 60px 1fr 1fr;gap:2px}
+.tabs{bottom:var(--tbB);width:min(420px,calc(100% - 24px));border-radius:32px;padding:6px;border:1px solid var(--gb);background:var(--glass2);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);transform:translateX(-50%) translateZ(0);box-shadow:0 16px 40px -14px rgb(0 0 0/.35),inset 0 1px 0 var(--hl);grid-template-columns:1fr 1fr 60px 1fr 1fr;gap:2px}
 .tabs button{border-radius:26px;min-height:52px;padding:4px 0}
 .tabs button[aria-current=page]{background:light-dark(rgb(0 0 0/.06),rgb(255 255 255/.12));color:var(--ink)}
 .tabs .add{width:52px;height:52px;margin-top:0;border-radius:50%;box-shadow:0 8px 18px -8px rgb(0 0 0/.5),inset 0 1px 0 rgb(255 255 255/.3)}
@@ -342,14 +343,22 @@ button.cat[aria-pressed=true]::after{content:"";position:absolute}
 .dim{background:rgb(0 0 0/.18)}
 .detail{background:var(--glass2);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);will-change:transform;border:1px solid var(--gb);border-bottom:0;border-radius:32px 32px 0 0;box-shadow:0 -12px 40px -10px rgb(0 0 0/.35),inset 0 1px 0 var(--hl)}
 .detail .box{background:light-dark(rgb(255 255 255/.55),rgb(255 255 255/.06))}
-.toast{background:light-dark(rgb(28 28 32/.82),rgb(255 255 255/.85));-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-radius:18px;bottom:calc(96px + env(safe-area-inset-bottom));box-shadow:0 12px 30px -10px rgb(0 0 0/.4)}
+.toast{background:light-dark(rgb(28 28 32/.82),rgb(255 255 255/.85));-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-radius:18px;bottom:calc(var(--tbB) + 84px);box-shadow:0 12px 30px -10px rgb(0 0 0/.4)}
 .sug{background:var(--glass2)}
 .mopt button{background:var(--glass)}
 .kl{border-bottom-color:var(--sep)}
-html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+html,body{height:100%;overscroll-behavior:none}
+body{overflow:hidden}
+:root{--gap:0px;--tbB:calc(max(10px,env(safe-area-inset-bottom) - 10px) - var(--gap))}
 html{background:var(--bg2)}
-.app{height:100%;height:100dvh;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+body{background:transparent}
+.app{position:fixed;top:0;left:0;right:0;margin:0 auto;width:min(440px,100%);height:calc(100% + var(--gap));min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .app::-webkit-scrollbar{display:none}
+.scrim{bottom:calc(0px - var(--gap))}
+.detail{bottom:calc(0px - var(--gap))}
+.dim{bottom:calc(0px - var(--gap))}
+.sbar{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);z-index:6;pointer-events:none;background:linear-gradient(var(--glass2),color-mix(in srgb,var(--bg2) 40%,transparent));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);-webkit-mask:linear-gradient(#000 70%,transparent);mask:linear-gradient(#000 70%,transparent)}
+.app{padding-bottom:calc(112px + max(10px,env(safe-area-inset-bottom) - 10px))}
 .tabs .tind{position:absolute;top:6px;bottom:6px;left:0;width:0;border-radius:26px;background:light-dark(rgb(0 0 0/.07),rgb(255 255 255/.13));box-shadow:inset 0 1px 0 var(--hl);transition:transform .5s cubic-bezier(.34,1.36,.5,1),width .5s cubic-bezier(.34,1.36,.5,1);pointer-events:none;z-index:0}
 .tabs .tind.noanim{transition:none}
 .tabs button{position:relative;z-index:1}
@@ -726,7 +735,10 @@ const tabsEl=document.querySelector('.tabs'),ind=tabsEl.querySelector('.tind');
 function moveInd(){const b=tabsEl.querySelector('[aria-current=page]');if(!b){ind.style.width='0';return}const tr=tabsEl.getBoundingClientRect(),br=b.getBoundingClientRect();
   if(!motionOK())ind.classList.add('noanim');ind.style.width=br.width+'px';ind.style.transform=`translateX(${br.left-tr.left}px)`;
   if(ind.classList.contains('noanim')&&motionOK())requestAnimationFrame(()=>requestAnimationFrame(()=>ind.classList.remove('noanim')))}
-addEventListener('resize',()=>{ind.classList.add('noanim');moveInd()});
+function fitScreen(){let g=0;try{if(navigator.standalone||matchMedia('(display-mode: standalone)').matches){const port=innerHeight>=innerWidth;const full=port?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);const h=Math.max(innerHeight,document.documentElement.clientHeight);if(/iP(hone|od|ad)/.test(navigator.userAgent)||navigator.standalone)g=Math.max(0,Math.min(80,full-h))}}catch(e){}document.documentElement.style.setProperty('--gap',g+'px')}
+fitScreen();
+addEventListener('resize',()=>{fitScreen();ind.classList.add('noanim');moveInd()});
+addEventListener('orientationchange',()=>setTimeout(()=>{fitScreen();moveInd()},300));
 function countUp(el,dur,delay){const raw=el.textContent;const m=raw.match(/^([−+-]?)Rp\s?([\d.]+)$/);let pre,suf,target,fmt;
   if(m){target=Number(m[2].replace(/\./g,''));pre=m[1]+'Rp\u00a0';suf='';fmt=v=>Math.round(v).toLocaleString('id-ID')}
   else{const p=raw.match(/^(\d+)%$/);if(!p)return;target=+p[1];pre='';suf='%';fmt=v=>Math.round(v)}
