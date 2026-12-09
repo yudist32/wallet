@@ -202,6 +202,10 @@ button.cat[aria-pressed=true]{background:var(--sf);box-shadow:0 0 0 8px var(--sf
 @media (hover:hover){.slot>button:hover{transform:translateY(-6px)}}
 .slot>button:active{transform:scale(.985)}
 .slot>button.lift{transform:translateY(-22px) scale(1.02)}
+.slot>button.away{visibility:hidden}
+.flyc{position:fixed;top:0;left:0;z-index:9;pointer-events:none;transform-origin:0 0;will-change:transform;margin:0;text-align:center;letter-spacing:normal;word-spacing:normal;text-indent:0;text-transform:none;white-space:normal}
+.flip.hold{visibility:hidden}
+.detail.moving{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:color-mix(in srgb,var(--bg) 96%,transparent)!important}
 @keyframes deal{from{transform:translateY(40px);opacity:0}}
 .hint{text-align:center;font-size:13px;color:var(--mut);margin:12px 0 0}
 .dim{position:fixed;inset:0;background:rgb(0 0 0/.3);z-index:6;animation:fade .3s}
@@ -220,7 +224,7 @@ button.cat[aria-pressed=true]{background:var(--sf);box-shadow:0 0 0 8px var(--sf
 .flip .in{position:relative;transition:transform .7s cubic-bezier(.3,.7,.2,1);-webkit-transform-style:preserve-3d;transform-style:preserve-3d;will-change:transform}
 .flip.back .in{transform:rotateY(180deg)}
 .flip .card{backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:translateZ(0)}
-.flip .card::after{display:none}
+.flip .bs::after{display:none}
 .flip .bs{position:absolute;inset:0;transform:rotateY(180deg) translateZ(0);justify-content:flex-start;gap:6px;text-align:left}
 .bs .stripe{height:42px;margin:0 -20px 12px;background:#111}
 .bs .ln{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:600}
@@ -719,7 +723,7 @@ function vCards(){const list=S.cards.filter(c=>c.kind===ui.kind);const t=list.re
   return`<div class="top"><h1>Kartu</h1><div style="display:flex;gap:8px"><span class="tb">${MODEB()}${EYE()}</span><button class="rb" id="addCard" aria-label="Tambah kartu" style="width:44px;height:44px">${IC.plus}</button></div></div>
   <div class="seg">${Object.entries(KIND).filter(([k])=>k!=='credit'||ui.kind==='credit'||S.cards.some(c=>c.kind==='credit')).map(([k,l])=>`<button data-k="${k}" aria-pressed="${ui.kind===k}">${l}</button>`).join('')}</div>
   <div class="tot"><span><small>${ui.kind==='credit'?'Total sisa limit':'Total saldo'}</small><b class="num">${rp(t)}</b></span><span style="color:var(--mut);font-size:14px;font-weight:600">${list.length} ${unit}</span></div>
-  ${list.length?`<div class="stack${ui.deal?' deal':''}">${list.map((c,i)=>`<div class="slot" style="z-index:${i+1}"><button data-card="${esc(c.id)}" style="--i:${i}" aria-label="Buka ${esc(c.bank+' '+c.name)}">${face(c)}</button></div>`).join('')}</div><p class="hint">Ketuk kartu untuk melihat detail</p>`:`<p class="empty">Belum ada ${ui.kind==='ewallet'?'e-wallet':'kartu '+KIND[ui.kind].toLowerCase()}.</p>`}
+  ${list.length?`<div class="stack${ui.deal?' deal':''}">${list.map((c,i)=>`<div class="slot" style="z-index:${i+1}"><button data-card="${esc(c.id)}"${c.id===ui.open?' class="away"':''} style="--i:${i}" aria-label="Buka ${esc(c.bank+' '+c.name)}">${face(c)}</button></div>`).join('')}</div><p class="hint">Ketuk kartu untuk melihat detail</p>`:`<p class="empty">Belum ada ${ui.kind==='ewallet'?'e-wallet':'kartu '+KIND[ui.kind].toLowerCase()}.</p>`}
   <button class="ghost" id="addCard2">+ Tambah ${ui.kind==='ewallet'?'e-wallet':'kartu '+KIND[ui.kind].toLowerCase()}</button>`}
 
 const det=document.getElementById('det');
@@ -728,8 +732,38 @@ function drawDetail(anim){const c=card(ui.open);if(!c){det.innerHTML='';ui.open=
   det.innerHTML=`<div class="dim" data-x${na}></div><section class="detail" role="dialog" aria-modal="true" aria-label="Detail ${esc(c.bank)}"${na}><div class="dh"><button class="rb" data-x aria-label="Tutup">${IC.x}</button><h3>${esc(c.bank+' · '+c.name)}</h3><button class="rb" data-edit aria-label="Edit kartu">${IC.ed}</button><button class="rb" data-delc aria-label="Hapus kartu">${IC.del}</button></div>
   <button class="flip${back?' back':''}" data-flip aria-label="Balik kartu"${na}><div class="in">${face(c)}${backFace(c)}</div></button>
   <p class="hint" style="margin:8px 0 4px">Ketuk kartu untuk membalik</p>${cardStats(c)}</section>`}
-function openDetail(id){ui.open=id;det.innerHTML='';drawDetail(true);requestAnimationFrame(()=>animIn(det,120));setTimeout(()=>det.querySelector('[data-x].rb')?.focus({preventScroll:true}),50)}
-function closeDetail(){if(!ui.open)return;const id=ui.open;ui.open=null;det.querySelectorAll('.detail,.dim').forEach(x=>x.classList.add('out'));setTimeout(()=>{if(!ui.open)det.innerHTML='';render()},260)}
+const FLY='cubic-bezier(.22,.9,.24,1)';let flyBusy=null;
+function ghostFrom(src,rect){const g=document.createElement('div');g.className='flyc';const w=src.offsetWidth||rect.width;g._w=w;g.style.width=w+'px';g.appendChild(src.cloneNode(true));g.style.transform=`translate(${rect.left}px,${rect.top}px) scale(${rect.width/w})`;document.body.appendChild(g);return g}
+function flyTo(g,r0,r1,dur){const w=g._w||r0.width;return g.animate([{transform:`translate(${r0.left}px,${r0.top}px) scale(${r0.width/w})`},{transform:`translate(${r1.left}px,${r1.top}px) scale(${r1.width/w})`}],{duration:dur,easing:FLY,fill:'forwards'})}
+function slotBtn(id){return[...app.querySelectorAll('.stack [data-card]')].find(b=>b.dataset.card===id)}
+const onScreen=r=>r&&r.width>0&&r.bottom>0&&r.top<innerHeight;
+function openDetail(id){if(flyBusy)flyBusy();ui.open=id;det.style.pointerEvents='';det.innerHTML='';drawDetail(false);
+  const sec=det.querySelector('.detail'),dim=det.querySelector('.dim'),fl=det.querySelector('.flip');
+  const sb=slotBtn(id),src=sb&&sb.querySelector('.card');const r0=src&&src.getBoundingClientRect();
+  if(sb){sb.classList.add('away');sb.classList.remove('lift')}
+  const r1=fl&&fl.getBoundingClientRect();
+  sec.classList.add('moving');
+  const pa=sec.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:440,easing:FLY});
+  dim.animate([{opacity:0},{opacity:1}],{duration:300,easing:'ease-out'});
+  const fin=()=>{sec.classList.remove('moving')};pa.onfinish=fin;
+  if(onScreen(r0)&&fl){fl.classList.add('hold');const g=ghostFrom(src,r0);const ga=flyTo(g,r0,r1,440);
+    const done=()=>{g.remove();fl.classList.remove('hold');flyBusy=null};ga.onfinish=done;flyBusy=()=>{ga.cancel();pa.cancel();done();fin()}}
+  requestAnimationFrame(()=>animIn(det,160));setTimeout(()=>det.querySelector('[data-x].rb')?.focus({preventScroll:true}),50)}
+function closeDetail(){if(!ui.open)return;if(flyBusy)flyBusy();const id=ui.open;ui.open=null;
+  const sec=det.querySelector('.detail'),dim=det.querySelector('.dim'),fl=det.querySelector('.flip');const sb=slotBtn(id);
+  const end=()=>{if(!ui.open)det.innerHTML='';const b=slotBtn(id);if(b)b.classList.remove('away');flyBusy=null;if(!card(id)&&!ui.open)render()};
+  if(!sec){end();render();return}
+  det.style.pointerEvents='none';sec.classList.add('moving');
+  const front=fl&&fl.querySelector('.in>.card');const r0=front&&!fl.classList.contains('back')?front.getBoundingClientRect():null;
+  let r1=null;if(sb){sb.style.transition='none';sb.classList.remove('lift');r1=sb.querySelector('.card')?.getBoundingClientRect();sb.offsetWidth;sb.style.transition=''}
+  const pa=sec.animate([{transform:'none',opacity:1},{transform:'translateY(100%)',opacity:.6}],{duration:380,easing:'cubic-bezier(.4,0,.7,.4)',fill:'forwards'});
+  dim.animate([{opacity:1},{opacity:0}],{duration:360,easing:'ease-out',fill:'forwards'});
+  if(onScreen(r0)&&onScreen(r1)){fl.classList.add('hold');const g=ghostFrom(front,r0);const ga=flyTo(g,r0,r1,460);
+    const nx=sb.parentElement.nextElementSibling?.querySelector('[data-card]')?.getBoundingClientRect();
+    if(nx){const vis=Math.max(0,nx.top-r1.top),cut=Math.max(0,(r1.height-vis)*((g._w||r0.width)/r1.width));g.animate([{clipPath:'inset(0 0 0 0 round 20px)'},{clipPath:'inset(0 0 0 0 round 20px)',offset:.18},{clipPath:`inset(0 0 ${cut.toFixed(1)}px 0 round 20px 20px 0 0)`,offset:.6},{clipPath:`inset(0 0 ${cut.toFixed(1)}px 0 round 20px 20px 0 0)`}],{duration:460,easing:'linear',fill:'forwards'})}
+    ga.onfinish=()=>{const b=slotBtn(id);if(b)b.classList.remove('away');requestAnimationFrame(()=>g.remove());if(!ui.open)det.innerHTML='';flyBusy=null};
+    flyBusy=()=>{ga.cancel();g.remove();end()}}
+  else{if(sb)sb.classList.remove('away');pa.onfinish=end;flyBusy=()=>{pa.cancel();end()}}}
 
 /* ---------- goals ---------- */
 const monthsTo=dl=>{if(!dl)return 0;const d=pd(dl);return(d.getFullYear()-today.getFullYear())*12+d.getMonth()-today.getMonth()+(d.getDate()>=today.getDate()?0:0)};
@@ -1462,7 +1496,7 @@ app.addEventListener('click',e=>{
   else if(t.closest('#mngCat'))catSheet();
   else if(b=t.closest('path[data-c],circle[data-c]')){ui.hi=ui.hi===b.dataset.c?null:b.dataset.c;render()}
   else if(b=t.closest('[data-k]')){ui.kind=b.dataset.k;ui.deal=true;ui.anim=true;render()}
-  else if(b=t.closest('[data-card]')){b.classList.add('lift');const id=b.dataset.card;setTimeout(()=>openDetail(id),170)}
+  else if(b=t.closest('[data-card]')){b.classList.add('lift');const id=b.dataset.card;setTimeout(()=>openDetail(id),120)}
   else if(t.closest('#addCard,#addCard2'))cardSheet();
   else if(b=t.closest('[data-tx]'))txSheet(b.dataset.tx);
   else if(t.closest('[data-eye]')){S.hide=!S.hide;save();render()}
