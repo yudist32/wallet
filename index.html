@@ -205,7 +205,8 @@ button.cat[aria-pressed=true]{background:var(--sf);box-shadow:0 0 0 8px var(--sf
 .slot>button.away{visibility:hidden}
 .flyc{position:fixed;top:0;left:0;z-index:9;pointer-events:none;transform-origin:0 0;will-change:transform;margin:0;text-align:center;letter-spacing:normal;word-spacing:normal;text-indent:0;text-transform:none;white-space:normal}
 .flip.hold{visibility:hidden}
-.detail.moving{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:color-mix(in srgb,var(--bg) 96%,transparent)!important}
+.detail.moving{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background-color:light-dark(rgb(255 255 255/.97),rgb(30 30 36/.97))!important}
+.detail.glassin{transition:background-color .6s ease-out}
 @keyframes deal{from{transform:translateY(40px);opacity:0}}
 .hint{text-align:center;font-size:13px;color:var(--mut);margin:12px 0 0}
 .dim{position:fixed;inset:0;background:rgb(0 0 0/.3);z-index:6;animation:fade .3s}
@@ -745,7 +746,7 @@ function openDetail(id){if(flyBusy)flyBusy();ui.open=id;det.style.pointerEvents=
   sec.classList.add('moving');
   const pa=sec.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:440,easing:FLY});
   dim.animate([{opacity:0},{opacity:1}],{duration:300,easing:'ease-out'});
-  const fin=()=>{sec.classList.remove('moving')};pa.onfinish=fin;
+  const fin=()=>{sec.classList.add('glassin');sec.classList.remove('moving');setTimeout(()=>sec.classList.remove('glassin'),700)};pa.onfinish=fin;
   if(onScreen(r0)&&fl){fl.classList.add('hold');const g=ghostFrom(src,r0);const ga=flyTo(g,r0,r1,440);
     const done=()=>{g.remove();fl.classList.remove('hold');flyBusy=null};ga.onfinish=done;flyBusy=()=>{ga.cancel();pa.cancel();done();fin()}}
   requestAnimationFrame(()=>animIn(det,160));setTimeout(()=>det.querySelector('[data-x].rb')?.focus({preventScroll:true}),50)}
@@ -753,7 +754,7 @@ function closeDetail(){if(!ui.open)return;if(flyBusy)flyBusy();const id=ui.open;
   const sec=det.querySelector('.detail'),dim=det.querySelector('.dim'),fl=det.querySelector('.flip');const sb=slotBtn(id);
   const end=()=>{if(!ui.open)det.innerHTML='';const b=slotBtn(id);if(b)b.classList.remove('away');flyBusy=null;if(!card(id)&&!ui.open)render()};
   if(!sec){end();render();return}
-  det.style.pointerEvents='none';sec.classList.add('moving');
+  det.style.pointerEvents='none';
   const front=fl&&fl.querySelector('.in>.card');const r0=front&&!fl.classList.contains('back')?front.getBoundingClientRect():null;
   let r1=null;if(sb){sb.style.transition='none';sb.classList.remove('lift');r1=sb.querySelector('.card')?.getBoundingClientRect();sb.offsetWidth;sb.style.transition=''}
   const pa=sec.animate([{transform:'none',opacity:1},{transform:'translateY(36%)',opacity:0}],{duration:230,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'});
