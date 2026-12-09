@@ -829,7 +829,7 @@ function bindStack(){const st=app.querySelector('.stack');if(!st)return;const sl
     if(dir<0&&app.scrollTop>=0&&dy<0&&st.classList.contains('pull')&&app.scrollHeight>app.clientHeight+4){app.scrollTop=Math.max(0,-dy);return}
     cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>place(rub(dy),false))});
   const end=e=>{if(e&&pid!==null&&e.pointerId!==pid)return;pid=null;cancelAnimationFrame(raf);if(dragging||cur){if(dragging){suppress=true;setTimeout(()=>suppress=false,60)}place(0,true)}dragging=false};
-  st.addEventListener('pointerup',end);st.addEventListener('pointercancel',end);st.addEventListener('lostpointercapture',end);
+  st.addEventListener('pointerup',end);st.addEventListener('pointercancel',end);
   const fin=()=>end(null);st.addEventListener('touchend',fin,{passive:true});st.addEventListener('touchcancel',fin,{passive:true});
   if(app._stackReset){document.removeEventListener('visibilitychange',app._stackReset);removeEventListener('pointerup',app._stackUp,true);removeEventListener('blur',app._stackUp)}
   app._stackReset=()=>{if(document.hidden)fin()};app._stackUp=()=>{if(pid!==null||dragging||cur)setTimeout(fin,0)};
