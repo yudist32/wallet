@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Aplikasi pencatat keuangan pribadi berbahasa Indonesia bergaya aplikasi ponsel. Menampilkan grafik donat pengeluaran per kategori, tumpukan kartu debit, kredit dan e-wallet ala dompet digital yang bisa dibuka dan dibalik, target tabungan dengan cincin progres, serta anggaran bulanan dengan peringatan. Pengguna bisa menambah, mengubah dan menghapus kartu, e-wallet seperti GoPay, OVO, DANA, LinkAja dan ShopeePay, serta transaksi dalam Rupiah. Mirip money tracker atau budgeting app.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Dompet">
 <meta name="theme-color" content="#eef0f6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#05050a" media="(prefers-color-scheme: dark)">
@@ -735,7 +735,7 @@ const tabsEl=document.querySelector('.tabs'),ind=tabsEl.querySelector('.tind');
 function moveInd(){const b=tabsEl.querySelector('[aria-current=page]');if(!b){ind.style.width='0';return}const tr=tabsEl.getBoundingClientRect(),br=b.getBoundingClientRect();
   if(!motionOK())ind.classList.add('noanim');ind.style.width=br.width+'px';ind.style.transform=`translateX(${br.left-tr.left}px)`;
   if(ind.classList.contains('noanim')&&motionOK())requestAnimationFrame(()=>requestAnimationFrame(()=>ind.classList.remove('noanim')))}
-function fitScreen(){let g=0;try{if(navigator.standalone||matchMedia('(display-mode: standalone)').matches){const port=innerHeight>=innerWidth;const full=port?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);const h=Math.max(innerHeight,document.documentElement.clientHeight);if(/iP(hone|od|ad)/.test(navigator.userAgent)||navigator.standalone)g=Math.max(0,Math.min(80,full-h))}}catch(e){}document.documentElement.style.setProperty('--gap',g+'px')}
+function fitScreen(){document.documentElement.style.setProperty('--gap','0px')}
 fitScreen();
 addEventListener('resize',()=>{fitScreen();ind.classList.add('noanim');moveInd()});
 addEventListener('orientationchange',()=>setTimeout(()=>{fitScreen();moveInd()},300));
