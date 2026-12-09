@@ -38,8 +38,48 @@ button{cursor:pointer}
 @keyframes fade{from{opacity:0}}
 @keyframes fadeo{to{opacity:0}}
 </style>
+<style id="spcss">
+#splash{position:fixed;inset:0;z-index:2147483000;background:#0b1220;overflow:hidden;contain:strict}
+#splash .sp-au{position:absolute;border-radius:50%;filter:blur(48px);opacity:0;will-change:transform,opacity}
+#splash .sp-a1{width:90vmax;height:90vmax;max-width:520px;max-height:520px;left:-30%;top:-14%;background:#334155}
+#splash .sp-a2{width:80vmax;height:80vmax;max-width:480px;max-height:480px;right:-34%;bottom:-12%;background:#b45309}
+#splash .sp-a3{width:60vmax;height:60vmax;max-width:360px;max-height:360px;left:-22%;bottom:22%;background:#1e3a8a}
+#splash .sp-gc{position:absolute;border-radius:16px;background:linear-gradient(160deg,rgb(255 255 255/.16),rgb(255 255 255/.03));border:1px solid rgb(255 255 255/.18);box-shadow:inset 0 1px 0 rgb(255 255 255/.18);opacity:0}
+#splash .sp-gc::before{content:'';position:absolute;left:12%;top:20%;width:16%;height:18%;border-radius:4px;border:1px solid rgb(253 230 138/.5)}
+#splash .sp-gc::after{content:'';position:absolute;left:12%;bottom:18%;width:44%;height:5%;border-radius:4px;background:rgb(255 255 255/.25)}
+#splash .sp-g1{width:118px;height:76px;left:-16px;top:18%;--r:-16deg}
+#splash .sp-g2{width:102px;height:66px;right:-12px;top:29%;--r:14deg}
+#splash .sp-g3{width:126px;height:80px;left:9%;bottom:15%;--r:9deg}
+#splash .sp-g4{width:90px;height:58px;right:8%;bottom:25%;--r:-11deg}
+#splash .sp-dust{position:absolute;width:3px;height:3px;border-radius:50%;background:#fde68a;box-shadow:0 0 6px #fbbf24;opacity:0}
+#splash .sp-mid{position:absolute;left:50%;top:50%;width:128px;height:128px;margin:-84px 0 0 -64px}
+#splash .sp-halo{position:absolute;inset:-60px;border-radius:50%;background:radial-gradient(circle,rgb(251 191 36/.28),rgb(251 191 36/0) 62%);opacity:0}
+#splash .sp-ripple{position:absolute;inset:0;border-radius:30px;border:1.5px solid rgb(253 230 138/.7);opacity:0}
+#splash .sp-ic{position:absolute;inset:0;border-radius:30px;overflow:hidden;box-shadow:0 22px 46px -16px rgb(0 0 0/.75),0 0 0 1px rgb(255 255 255/.14);opacity:0}
+#splash .sp-ic svg{width:100%;height:100%;display:block}
+#splash .sp-coin{position:absolute;z-index:3;left:50%;top:-90px;width:30px;height:30px;margin-left:-15px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7d6,#fbbf24 55%,#b45309);box-shadow:0 0 16px rgb(253 230 138/.65),inset 0 0 0 2px rgb(255 247 214/.5);opacity:0}
+#splash .sp-spk{position:absolute;z-index:3;left:50%;top:50%;width:2px;height:10px;margin:-5px 0 0 -1px;border-radius:2px;background:#fde68a;opacity:0}
+#splash .sp-dots{position:absolute;left:50%;bottom:calc(14% + env(safe-area-inset-bottom));display:flex;gap:7px;transform:translateX(-50%);opacity:0}
+#splash .sp-dots i{width:6px;height:6px;border-radius:50%;background:rgb(255 255 255/.55)}
+</style>
+
 </head>
 <body>
+<div id="splash" aria-hidden="true"><div class="sp-au sp-a1"></div><div class="sp-au sp-a2"></div><div class="sp-au sp-a3"></div><div class="sp-gc sp-g1"></div><div class="sp-gc sp-g2"></div><div class="sp-gc sp-g3"></div><div class="sp-gc sp-g4"></div><div id="spDust"></div><div class="sp-mid"><div class="sp-halo"></div><div class="sp-ripple"></div><div class="sp-ic"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs>
+<filter id="bF" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+<filter id="sF" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#000" flood-opacity=".22"/></filter>
+<linearGradient id="glF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity=".16"/></linearGradient>
+<linearGradient id="stF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".6" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#fff" stop-opacity=".6"/></linearGradient>
+<clipPath id="cF"><rect width="200" height="200"/></clipPath>
+<linearGradient id="bgF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1220"/><stop offset="1" stop-color="#1e293b"/></linearGradient><linearGradient id="gxF" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.4"/><stop offset="1" stop-color="#fff" stop-opacity="0.06"/></linearGradient>
+<linearGradient id="goldF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#d97706"/></linearGradient></defs>
+<g clip-path="url(#cF)"><rect width="200" height="200" fill="url(#bgF)"/><circle cx="40" cy="30" r="70" fill="#334155" filter="url(#bF)"/><circle cx="170" cy="170" r="70" fill="#b45309" filter="url(#bF)" opacity=".5"/><g filter="url(#sF)"><path d="M54 74 L130 52 a8 8 0 0 1 10 7 V74" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" stroke-linejoin="round"/>
+<rect x="44" y="72" width="112" height="80" rx="18" fill="url(#gxF)" stroke="url(#stF)" stroke-width="1.6"/>
+<path d="M118 100 h38 v24 h-38 a12 12 0 0 1 0 -24z" fill="url(#gxF)" stroke="url(#stF)" stroke-width="1.6"/>
+<circle cx="122" cy="112" r="5" fill="url(#goldF)"/></g>
+</g></svg></div><div class="sp-coin"></div><div id="spSpk"></div></div><div class="sp-dots"><i></i><i></i><i></i></div></div>
+<script>window.__spOn=true;try{document.getElementById('tcolor').setAttribute('content','#0b1220')}catch(e){}</script>
+
 <style>
 .app{max-width:440px;margin:0 auto;min-height:100%;background:var(--bg);padding:max(18px,env(safe-area-inset-top)) 18px calc(110px + env(safe-area-inset-bottom));position:relative}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 16px}
@@ -641,7 +681,7 @@ function resetSheet(){
     ui.open=null;ui.hi=null;ui.kind='debit';det.innerHTML='';syncCats();save();close();ui.anim=true;render();
     toast('Semua data sudah dihapus',()=>{S=JSON.parse(old);syncCats();save();ui.anim=true;render()})});
 }
-function syncTC(){const m=S.mode==='light'||S.mode==='dark'?S.mode:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');const c=m==='dark'?'#0b0a12':'#f3eff5';const t=document.getElementById('tcolor');if(t&&t.content!==c)t.content=c}
+function syncTC(){const m=S.mode==='light'||S.mode==='dark'?S.mode:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');const c=window.__spOn?'#0b1220':m==='dark'?'#0b0a12':'#f3eff5';const t=document.getElementById('tcolor');if(t&&t.content!==c)t.content=c}
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncTC)}catch(e){}
 function modeSheet(){const pv=(bg,fg,c2)=>`<span class="pv" style="background:${bg}"><i style="background:${fg};width:60%"></i><i style="background:${c2}"></i><i style="background:${c2};width:80%"></i></span>`;
   const draw=()=>{const m=S.mode||'auto';sheet.innerHTML=`<div class="grab"></div><h3>Pengaturan</h3><h2 style="margin-top:4px">Tampilan</h2><div class="mopt">
@@ -1632,6 +1672,34 @@ app.addEventListener('click',e=>{
 });
 applyLang();applyMotion();
 ui.anim=true;render();
+/* ---------- splash (coin drop) ---------- */
+(function(){const sp=document.getElementById('splash');if(!sp)return;const q=x=>sp.querySelector(x),qa=x=>sp.querySelectorAll(x);
+  const done=()=>{window.__spOn=false;if(!sp.isConnected)return;sp.remove();document.getElementById('spcss')?.remove();try{syncTC()}catch(e){}};
+  if(!sp.animate){done();return}
+  const dust=q('#spDust');for(let i=0;i<18;i++){const d=document.createElement('div');d.className='sp-dust';d.style.left=(6+Math.random()*88)+'%';d.style.top=(8+Math.random()*84)+'%';d.dataset.z=(1+Math.random()*1.6).toFixed(2);dust.appendChild(d)}
+  const spk=q('#spSpk');for(let i=0;i<8;i++){const d=document.createElement('div');d.className='sp-spk';d.dataset.a=i*45;spk.appendChild(d)}
+  const E='cubic-bezier(.22,.9,.24,1)',A=(el,k,o)=>el.animate(k,Object.assign({fill:'both',easing:E},o));
+  requestAnimationFrame(()=>{
+  A(q('.sp-a1'),[{opacity:0,transform:'translate(0,0)'},{opacity:.9,transform:'translate(34px,24px)'}],{duration:1800,easing:'ease-out'});
+  A(q('.sp-a2'),[{opacity:0,transform:'translate(0,0)'},{opacity:.6,transform:'translate(-28px,-18px)'}],{duration:1800,easing:'ease-out'});
+  A(q('.sp-a3'),[{opacity:0},{opacity:.5}],{duration:1600,easing:'ease-out'});
+  qa('.sp-gc').forEach((g,i)=>{const r=getComputedStyle(g).getPropertyValue('--r').trim()||'0deg',dy=[14,-12,-16,12][i],dx=[10,-8,6,-10][i];
+    A(g,[{opacity:0,transform:`rotate(${r}) translate(0,${dy}px)`},{opacity:1,transform:`rotate(${r}) translate(${dx}px,0)`}],{duration:1500,delay:80*i,easing:'cubic-bezier(.3,.7,.3,1)'})});
+  qa('.sp-dust').forEach(d=>{const z=d.dataset.z;A(d,[{opacity:0,transform:`scale(${z}) translateY(6px)`},{opacity:.9,transform:`scale(${z}) translateY(-4px)`,offset:.5},{opacity:0,transform:`scale(${z}) translateY(-14px)`}],{duration:1100+Math.random()*500,delay:150+Math.random()*700,easing:'ease-in-out'})});
+  const ic=q('.sp-ic');A(ic,[{opacity:0,transform:'translateY(16px) scale(.88)'},{opacity:1,transform:'none'}],{duration:600});
+  A(q('.sp-halo'),[{opacity:0,transform:'scale(.7)'},{opacity:.7,transform:'scale(1)'}],{duration:700,delay:150,easing:'ease-out'});
+  A(q('.sp-coin'),[{opacity:0,transform:'translateY(0) scale(.8) rotateY(0deg)'},{opacity:1,transform:'translateY(50px) scale(1) rotateY(180deg)',offset:.45},{opacity:1,transform:'translateY(118px) scale(.92) rotateY(320deg)',offset:.82},{opacity:0,transform:'translateY(132px) scale(.5) rotateY(360deg)'}],{duration:800,delay:380,easing:'cubic-bezier(.5,0,.65,1)'});
+  const L=1080;
+  A(ic,[{transform:'none'},{transform:'scale(1.07)'},{transform:'scale(.98)'},{transform:'none'}],{duration:420,delay:L,easing:'ease-out',fill:'none'});
+  A(q('.sp-ripple'),[{opacity:.9,transform:'scale(1)'},{opacity:0,transform:'scale(1.55)'}],{duration:700,delay:L,easing:'cubic-bezier(.2,.7,.3,1)'});
+  A(q('.sp-halo'),[{opacity:.7,transform:'scale(1)'},{opacity:1,transform:'scale(1.18)'},{opacity:.6,transform:'scale(1)'}],{duration:600,delay:L,easing:'ease-out',fill:'none'});
+  qa('.sp-spk').forEach(d=>{const a=+d.dataset.a;A(d,[{opacity:0,transform:`rotate(${a}deg) translateY(-62px) scaleY(.4)`},{opacity:1,transform:`rotate(${a}deg) translateY(-76px) scaleY(1)`,offset:.35},{opacity:0,transform:`rotate(${a}deg) translateY(-90px) scaleY(.3)`}],{duration:520,delay:L,easing:'ease-out'})});
+  A(q('.sp-dots'),[{opacity:0},{opacity:1}],{duration:300,delay:500});
+  qa('.sp-dots i').forEach((d,i)=>A(d,[{opacity:.3,transform:'scale(.8)'},{opacity:1,transform:'scale(1.15)'},{opacity:.3,transform:'scale(.8)'}],{duration:600,delay:500+i*140,iterations:2,easing:'ease-in-out',fill:'none'}));
+  const T=1650;setTimeout(()=>{window.__spOn=false;try{syncTC()}catch(e){}},T);
+  const out=A(sp,[{opacity:1,transform:'none'},{opacity:0,transform:'scale(1.06)'}],{duration:440,delay:T,easing:'cubic-bezier(.4,0,.2,1)'});
+  const ap=document.querySelector('.app');if(ap)ap.animate([{transform:'scale(.97)',opacity:.6},{transform:'none',opacity:1}],{duration:540,delay:T,easing:E,fill:'backwards'});
+  out.onfinish=done;setTimeout(done,4000)})})();
 try{const qp=new URLSearchParams(location.search).get('catat');if(qp){history.replaceState(null,'',location.pathname+location.hash);setTimeout(()=>addSheet(null,null,null,qp),300)}}catch(e){}
 try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/(^|\.)claude\.ai$/.test(location.hostname)&&window.self===window.top)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
