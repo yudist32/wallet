@@ -754,11 +754,12 @@ const motionOK=()=>true;
 const EASE='cubic-bezier(.2,.8,.2,1)';
 const tabsEl=document.querySelector('.tabs'),ind=tabsEl.querySelector('.tind');
 /* pull-down card stack: cards follow the finger and spring back */
-function bindStack(){const st=app.querySelector('.stack');if(!st)return;const slots=[...st.querySelectorAll('.slot')];const n=slots.length;
+function bindStack(){const st=app.querySelector('.stack');if(!st)return;const slots=[...st.querySelectorAll('.slot')];const n=slots.length;const below=[...app.querySelectorAll('.stack ~ *')];
   let pid=null,y0=0,x0=0,dragging=false,dir=0,suppress=false,raf=0,cur=0;
-  const rub=d=>d>0?d*.62/(1+d/520):d*.3/(1+(-d)/300);
-  const place=(r,spring)=>{cur=r;slots.forEach((el,i)=>{const k=n>1?i/(n-1):1;const t=r>0?r*(.32+.68*k):r*(.5+.5*k);
-    el.style.transition=spring?'transform .7s cubic-bezier(.22,1.5,.4,1)':'none';el.style.transform=Math.abs(t)<.5?'':`translateY(${t.toFixed(1)}px)`})};
+  const rub=d=>d>0?d*.5/(1+d/380):d*.25/(1+(-d)/300);
+  const place=(r,spring)=>{cur=r;const tr=spring?'transform .7s cubic-bezier(.22,1.5,.4,1)':'none';const step=n>1?Math.min(.3,.9/(n-1)):0;let last=0;
+    slots.forEach((el,i)=>{const t=r>0?r*(1-step*(n-1-i)):r*(.6+.4*(n>1?i/(n-1):1));last=t;el.style.transition=tr;el.style.transform=Math.abs(t)<.5?'':`translateY(${t.toFixed(1)}px)`});
+    below.forEach(el=>{el.style.transition=tr;el.style.transform=Math.abs(last)<.5?'':`translateY(${last.toFixed(1)}px)`})};
   const pullable=()=>st.classList.toggle('pull',app.scrollTop<=0);pullable();
   if(app._stackScroll)app.removeEventListener('scroll',app._stackScroll);app._stackScroll=pullable;app.addEventListener('scroll',pullable,{passive:true});
   st.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;pid=e.pointerId;y0=e.clientY;x0=e.clientX;dragging=false;dir=0});
