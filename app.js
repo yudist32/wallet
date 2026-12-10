@@ -154,10 +154,11 @@ function modeSheet(){const pv=(bg,fg,c2)=>`<span class="pv" style="background:${
   <p class="note">Otomatis mengikuti pengaturan terang/gelap di perangkat Anda.</p>
   <h2>Bahasa</h2><div class="seg"><button data-lang="id" aria-pressed="${(S.lang||'id')==='id'}"><span data-notr>Indonesia</span></button><button data-lang="en" aria-pressed="${S.lang==='en'}"><span data-notr>English</span></button></div>
   <h2>Data</h2><button class="rowbtn" data-backup><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z"/><path d="M4 7v10c0 1.7 3.6 3 8 3s8-1.3 8-3V7M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span>Cadangkan &amp; pulihkan data<small>${S.lastBackup?'Cadangan terakhir: '+fmtD(S.lastBackup):'Belum pernah dicadangkan'}</small></span></button>
+  <button class="rowbtn" data-inq style="margin-top:8px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg><span>${T('Catat otomatis dari SMS & email','Auto-log from SMS & email')}<small>${S.inq?T('Aktif','On'):T('Lewat Pintasan iPhone','Via iPhone Shortcuts')}</small></span></button>
   <button class="rowbtn" data-export style="margin-top:8px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M8.5 12.5l3 4M11.5 12.5l-3 4M14 16.5h2"/></svg><span>${T('Ekspor data','Export data')}<small>${T('Excel yang rapi atau CSV','Formatted Excel or CSV')}</small></span></button>
   <button class="rowbtn" data-reset style="margin-top:8px;color:var(--neg)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Reset semua data<small>Hapus semua kartu, transaksi, target, dan anggaran</small></span></button>`};
   draw();scrim.classList.add('open');
-  sheet.onclick=e=>{if(e.target.closest('[data-pxset2]')){sheet.onclick=null;pxSheet();return}if(e.target.closest('[data-export]')){sheet.onclick=null;exportSheet();return}if(e.target.closest('[data-reset]')){sheet.onclick=null;resetSheet();return}if(e.target.closest('[data-backup]')){sheet.onclick=null;backupSheet();return}const lb=e.target.closest('[data-lang]');if(lb){setLang(lb.dataset.lang);draw();return}const b=e.target.closest('[data-md]');if(!b)return;S.mode=b.dataset.md==='auto'?'':b.dataset.md;save();applyMode();render();draw()}}
+  sheet.onclick=e=>{if(e.target.closest('[data-pxset2]')){sheet.onclick=null;pxSheet();return}if(e.target.closest('[data-export]')){sheet.onclick=null;exportSheet();return}if(e.target.closest('[data-inq]')){sheet.onclick=null;inqSheet();return}if(e.target.closest('[data-reset]')){sheet.onclick=null;resetSheet();return}if(e.target.closest('[data-backup]')){sheet.onclick=null;backupSheet();return}const lb=e.target.closest('[data-lang]');if(lb){setLang(lb.dataset.lang);draw();return}const b=e.target.closest('[data-md]');if(!b)return;S.mode=b.dataset.md==='auto'?'':b.dataset.md;save();applyMode();render();draw()}}
 const EYE=()=>`<button class="rb" data-eye aria-pressed="${!!S.hide}" aria-label="${S.hide?'Tampilkan saldo':'Sembunyikan saldo'}" style="width:44px;height:44px">${S.hide?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a17 17 0 0 1-2.6 3.2M6.6 7.6C4.3 9.2 3 12 3 12s4 6 9 6a8.6 8.6 0 0 0 4-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12s4-6 9-6 9 6 9 6-4 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="3"/></svg>'}</button>`;
 
 /* ---------- budget ---------- */
@@ -222,7 +223,57 @@ const billCard=b=>{const c=card(b.card);return c&&c.kind!=='credit'?c.id:(c?c.id
 function payBillNow(id){const b=S.bills.find(x=>x.id===id);if(!b)return;const st=billState(b);if(st.paid)return;const cid=billCard(b);if(!cid){toast(T('Tambah kartu atau e-wallet dulu.','Add a card or e-wallet first.'));return}
   const t={id:uid(),date:ds(today),type:'out',cat:'tagihan',card:cid,amt:b.amt,note:b.name,bill:b.id};S.tx.push(t);b.paid=b.paid||{};b.paid[st.k]=t.id;save();render();
   toast(T('Tagihan '+b.name+' dibayar','Paid '+b.name),()=>{S.tx=S.tx.filter(x=>x.id!==t.id);if(b.paid[st.k]===t.id)delete b.paid[st.k];save();render()})}
-function billAlertHTML(){const L=(S.bills||[]).map(b=>[b,billState(b)]).filter(([,st])=>!st.paid&&st.diff<=1).sort((a,b)=>a[1].diff-b[1].diff);if(!L.length)return'';
+// ---- inbox: SMS/email texts sent by an iPhone Shortcut to the Worker, picked up here ----
+const INQ_URL=()=>DEF_PX+'/inbox/'+S.inq;
+function newInq(){const a='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789',b=new Uint8Array(20);crypto.getRandomValues(b);return Array.from(b,x=>a[x%a.length]).join('')}
+let inqBusy=false,inqAt=0;
+async function fetchInbox(force){if(!S.inq||inqBusy||!navigator.onLine)return;if(!force&&Date.now()-inqAt<15000)return;inqBusy=true;inqAt=Date.now();
+  try{const r=await fetch(INQ_URL(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const items=(j.items||[]).filter(x=>x&&x.id&&x.text);if(!items.length)return;
+    S.inbox=S.inbox||[];const have=new Set(S.inbox.map(x=>x.id));let n=0;for(const x of items)if(!have.has(x.id)){S.inbox.push({id:x.id,t:x.t||Date.now(),text:String(x.text).slice(0,2000)});n++}
+    save();fetch(INQ_URL()+'?ids='+items.map(x=>x.id).join(','),{method:'DELETE'}).catch(()=>{});
+    if(n){render();toast(T(n+' transaksi baru dari SMS/email perlu dicek',n+' new SMS/email transactions to review'))}}
+  catch(e){}finally{inqBusy=false}}
+function inboxHTML(){const n=(S.inbox||[]).length;if(!n)return'';
+  return`<div class="warn" role="status" style="align-items:center"><span>📩</span><span style="flex:1;min-width:0"><b>${n} ${T('transaksi','transaction'+(n>1?'s':''))}</b> ${T('dari SMS/email perlu dicek','from SMS/email to review')}</span><button class="bpay" data-inbox>${T('Cek','Review')}</button></div>`}
+function inboxSheet(){const draw=()=>{const L=(S.inbox||[]).slice().sort((a,b)=>b.t-a.t);
+  if(!L.length){close();render();return}
+  sheet.innerHTML=`<div class="grab"></div><h3>${T('Perlu dicek','To review')}</h3><p class="note" style="margin-top:-4px">${T('Dari SMS/email yang dikirim Pintasan iPhone. Ketuk Catat untuk memeriksa lalu menyimpan.','Sent by your iPhone Shortcut. Tap Log to check and save.')}</p>
+  ${L.map(x=>{const p=parseNotif(x.text);const d=new Date(x.t);return`<div class="box" style="padding:12px 14px;margin-top:10px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><b class="num" style="font-size:18px">${p.amt?(p.type==='in'?'+':'−')+rp(p.amt):T('Nominal tidak terbaca','Amount not found')}</b><small style="color:var(--mut)">${d.getDate()} ${BULAN[d.getMonth()]} · ${String(d.getHours()).padStart(2,'0')}.${String(d.getMinutes()).padStart(2,'0')}</small></div>
+    <div style="color:var(--mut);font-size:13px;margin-top:4px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical">${esc(x.text)}</div>
+    <div class="act" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr);margin-top:10px"><button class="go" data-ixdel="${esc(x.id)}" style="background:var(--sf);color:var(--ink)">${T('Buang','Discard')}</button><button class="go" data-ixlog="${esc(x.id)}">${T('Catat','Log')}</button></div></div>`}).join('')}
+  ${L.length>1?`<button class="go" data-ixall style="margin-top:14px;background:var(--sf);color:var(--neg)">${T('Buang semua','Discard all')}</button>`:''}`};
+  draw();scrim.classList.add('open');
+  sheet.onclick=e=>{let b;
+    if(b=e.target.closest('[data-ixdel]')){S.inbox=S.inbox.filter(x=>x.id!==b.dataset.ixdel);save();draw();render();return}
+    if(e.target.closest('[data-ixall]')){S.inbox=[];save();close();render();toast(T('Antrean dikosongkan','Queue cleared'));return}
+    if(b=e.target.closest('[data-ixlog]')){const x=S.inbox.find(y=>y.id===b.dataset.ixlog);if(!x)return;sheet.onclick=null;addSheet(null,null,null,x.text,x.id)}}}
+function inqSheet(){if(!S.inq){S.inq=newInq();save()}
+  const draw=()=>{sheet.innerHTML=`<div class="grab"></div><h3>${T('Catat otomatis dari SMS & email','Auto-log from SMS & email')}</h3>
+  <p class="note" style="margin-top:-4px">${T('Pintasan iPhone mengirim SMS atau email transaksi ke alamat pribadi di bawah. Saat Wallet dibuka, transaksinya muncul di daftar Perlu dicek.','An iPhone Shortcut sends transaction SMS or email to the private address below. When Wallet opens, they appear under To review.')}</p>
+  <div class="f"><label>${T('Alamat pribadi (jangan dibagikan)','Private address (do not share)')}</label><textarea class="bk-ta" id="inqU" readonly style="min-height:92px;font-size:13px;word-break:break-all">${esc(INQ_URL())}</textarea></div>
+  <button class="go" id="inqCp">${T('Salin alamat','Copy address')}</button>
+  <h2>${T('Cara membuat Pintasan','Set up the Shortcut')}</h2>
+  <ol class="note" style="padding-left:18px;line-height:1.55;margin:0">
+  <li>${T('Buka app Pintasan → tab Otomatisasi → +','Open Shortcuts → Automation → +')}</li>
+  <li>${T('Pilih Pesan (untuk SMS) atau Email','Choose Message (SMS) or Email')}</li>
+  <li>${T('Isi Pesan Berisi: Rp. Pengirim boleh dipilih (nomor/alamat bank)','Set Message Contains: Rp. Optionally pick the sender')}</li>
+  <li>${T('Pilih Jalankan Segera → Berikutnya → Otomatisasi Kosong Baru','Choose Run Immediately → Next → New Blank Automation')}</li>
+  <li>${T('Tambah tindakan Dapatkan Isi URL. Tempel alamat di atas sebagai URL','Add action Get Contents of URL. Paste the address above as the URL')}</li>
+  <li>${T('Ketuk panah di tindakan itu: Metode = POST, Isi Permintaan = JSON','Tap the arrow: Method = POST, Request Body = JSON')}</li>
+  <li>${T('Tambah Bidang Baru → Teks. Kunci: text, Nilai: pilih Input Pintasan','Add New Field → Text. Key: text, Value: Shortcut Input')}</li>
+  <li>${T('Ketuk Selesai','Tap Done')}</li></ol>
+  <button class="go" id="inqTest" style="margin-top:14px;background:var(--sf);color:var(--ink)">${T('Kirim pesan uji','Send a test message')}</button>
+  <button class="go" id="inqNew" style="margin-top:8px;background:var(--sf);color:var(--ink)">${T('Buat alamat baru','Make a new address')}</button>
+  <button class="go" id="inqOff" style="margin-top:8px;background:var(--sf);color:var(--neg)">${T('Matikan fitur ini','Turn this off')}</button>`;
+  const q=x=>sheet.querySelector(x);
+  q('#inqCp').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(INQ_URL());ok=true}catch(e){}if(!ok){const t=q('#inqU');t.focus();t.select()}toast(ok?T('Alamat tersalin','Address copied'):T('Tekan lama lalu Salin','Long-press, then Copy'))};
+  q('#inqTest').onclick=async()=>{try{const r=await fetch(INQ_URL(),{method:'POST',body:T('Uji Wallet: Transaksi Rp 12.345 di TOKO CONTOH','Wallet test: purchase Rp 12.345 at SAMPLE STORE')});if(!r.ok)throw 0;toast(T('Pesan uji terkirim. Memeriksa…','Test sent. Checking…'));setTimeout(()=>fetchInbox(true),1500)}catch(e){toast(T('Gagal mengirim. Periksa koneksi atau Worker.','Could not send. Check your connection or Worker.'))}};
+  q('#inqNew').onclick=()=>{if(!confirm2())return;S.inq=newInq();save();draw();toast(T('Alamat baru dibuat. Perbarui URL di Pintasan.','New address made. Update the Shortcut URL.'))};
+  q('#inqOff').onclick=()=>{S.inq='';save();close();toast(T('Catat otomatis dimatikan','Auto-log turned off'))}};
+  const confirm2=()=>window.confirm(T('Alamat lama berhenti berfungsi. Pintasan harus diperbarui. Lanjutkan?','The old address will stop working and the Shortcut must be updated. Continue?'));
+  draw();scrim.classList.add('open')}
+function billAlertHTML(){return inboxHTML()+billAlertHTML0()}
+function billAlertHTML0(){const L=(S.bills||[]).map(b=>[b,billState(b)]).filter(([,st])=>!st.paid&&st.diff<=1).sort((a,b)=>a[1].diff-b[1].diff);if(!L.length)return'';
   return L.map(([b,st])=>`<div class="warn${st.diff<0?' bad':''}" role="status" style="align-items:center"><span>🔔</span><span style="flex:1;min-width:0"><b>${esc(billTxt(st))}:</b> ${esc(b.name)} <span class="num">${rp(b.amt)}</span></span><button class="bpay" data-paybill="${esc(b.id)}">${T('Bayar','Pay')}</button></div>`).join('')}
 function billsHTML(){const L=(S.bills||[]).map(b=>[b,billState(b)]).sort((a,b)=>(a[1].paid-b[1].paid)||(a[1].diff-b[1].diff));
   const unpaid=L.filter(x=>!x[1].paid).reduce((a,[b])=>a+b.amt,0);
@@ -917,7 +968,7 @@ function parseNotif(raw){
   if(d&&!isNaN(d)&&d<=today&&(today-d)<400*864e5)r.date=ds(d);
   return r;
 }
-function addSheet(pre,ed,ptype,ptext){
+function addSheet(pre,ed,ptype,ptext,inq){
   let parsedNote=null;let type=ed?ed.type:(ptype||'out'),cat=ed?ed.cat:'makan',ncOpen=false,ncCol=PAL[(S.cats||[]).length%PAL.length];
   const src=S.cards.filter(c=>c.kind!=='credit');
   const q=x=>sheet.querySelector(x);
@@ -980,7 +1031,7 @@ function addSheet(pre,ed,ptype,ptext){
     if(type==='tf'&&(!card||!to||card===to))return err('Pilih kartu asal dan tujuan yang berbeda.');
     const key=x=>x[0]+(x[1]>=1?'!':'');const before=budgetWarn().map(key);
     const data=type==='tf'?{type,cat:'transfer',card,to,amt,note,date}:{type,cat,card,amt,note,date};
-    let nb=null;if(ed){delete ed.to;Object.assign(ed,data)}else{const nt={id:uid(),...data};S.tx.push(nt);
+    let nb=null;if(ed){delete ed.to;Object.assign(ed,data)}else{const nt={id:uid(),...data};S.tx.push(nt);if(inq&&S.inbox)S.inbox=S.inbox.filter(x=>x.id!==inq);
       if(type==='out'&&cat==='tagihan'&&q('#rbOn')?.checked){const day=+q('#rbD').value;const dd=pd(date);nb={id:'b'+uid(),name:note||CATS.tagihan[0],amt,day,card:card,paid:{}};nb.paid[mk(dueIn(nb,dd.getFullYear(),dd.getMonth()))]=nt.id;nt.bill=nb.id;S.bills.push(nb)}}
     if(type!=='tf'&&note&&(parsedNote||ed)){S.learn=S.learn||{};S.learn[nkey(note)]=cat}
     save();close();if(ui.v==='spend')ui.m=periodOf(pd(date)).s;render();
@@ -1107,6 +1158,7 @@ document.getElementById('addBtn').addEventListener('click',()=>addSheet());
 app.addEventListener('click',e=>{
   const t=e.target;let b;
   if(b=t.closest('[data-paybill]')){payBillNow(b.dataset.paybill)}
+  if(t.closest('[data-inbox]')){inboxSheet()}
   else if(b=t.closest('[data-bill]')){billSheet(b.dataset.bill)}
   else if(t.closest('#addBill')){billSheet()}
   else if(b=t.closest('[data-pstart]')){pStartSheet()}
@@ -1176,6 +1228,7 @@ ui.anim=true;render();
   document.addEventListener('visibilitychange',()=>{if(document.hidden)hid=Date.now();else back()});
   addEventListener('pagehide',()=>{if(!hid)hid=Date.now()});addEventListener('pageshow',e=>{if(e.persisted)back()});
   window.__splash=play})();
+setTimeout(()=>fetchInbox(true),2600);document.addEventListener('visibilitychange',()=>{if(!document.hidden)fetchInbox()});addEventListener('online',()=>fetchInbox(true));
 try{const qp=new URLSearchParams(location.search).get('catat');if(qp){history.replaceState(null,'',location.pathname+location.hash);setTimeout(()=>addSheet(null,null,null,qp),300)}}catch(e){}
 try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/(^|\.)claude\.ai$/.test(location.hostname)&&window.self===window.top){const sw=navigator.serviceWorker;sw.register('sw.js',{updateViaCache:'none'}).catch(()=>{});sw.addEventListener('message',e=>{if(!e.data||e.data.type!=='updated')return;window.__upd=true;if(window.__spOn&&performance.now()-(window.__spT||0)<1100)location.reload()})}}catch(e){}
 }
