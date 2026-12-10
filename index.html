@@ -66,7 +66,7 @@ button{cursor:pointer}
 @keyframes fadeo{to{opacity:0}}
 </style>
 <style id="spcss">
-#splash{position:fixed;inset:0;z-index:2147483000;background:linear-gradient(180deg,#0b0a12 0,#0b0a12 env(safe-area-inset-top),#0b1220 calc(env(safe-area-inset-top) + 170px));overflow:hidden;contain:strict}
+#splash{position:fixed;top:0;left:0;right:0;bottom:calc(-1 * env(safe-area-inset-bottom));min-height:calc(100lvh + env(safe-area-inset-bottom));z-index:2147483000;background:linear-gradient(180deg,#0b0a12 0,#0b0a12 env(safe-area-inset-top),#0b1220 calc(env(safe-area-inset-top) + 170px));overflow:hidden;contain:strict}
 #splash .sp-au{position:absolute;border-radius:50%;filter:blur(48px);opacity:0;will-change:transform,opacity}
 #splash .sp-a1{width:90vmax;height:90vmax;max-width:520px;max-height:520px;left:-30%;top:-14%;background:#334155}
 #splash .sp-a2{width:80vmax;height:80vmax;max-width:480px;max-height:480px;right:-34%;bottom:-12%;background:#b45309}
@@ -79,14 +79,14 @@ button{cursor:pointer}
 #splash .sp-g3{width:126px;height:80px;left:9%;bottom:15%;--r:9deg}
 #splash .sp-g4{width:90px;height:58px;right:8%;bottom:25%;--r:-11deg}
 #splash .sp-dust{position:absolute;width:3px;height:3px;border-radius:50%;background:#fde68a;box-shadow:0 0 6px #fbbf24;opacity:0}
-#splash .sp-mid{position:absolute;left:50%;top:50%;width:128px;height:128px;margin:-84px 0 0 -64px}
+#splash .sp-mid{position:absolute;left:50%;top:50%;width:128px;height:128px;margin:calc(-84px - env(safe-area-inset-bottom) / 2) 0 0 -64px}
 #splash .sp-halo{position:absolute;inset:-60px;border-radius:50%;background:radial-gradient(circle,rgb(251 191 36/.28),rgb(251 191 36/0) 62%);opacity:0}
 #splash .sp-ripple{position:absolute;inset:0;border-radius:30px;border:1.5px solid rgb(253 230 138/.7);opacity:0}
 #splash .sp-ic{position:absolute;inset:0;border-radius:30px;overflow:hidden;box-shadow:0 22px 46px -16px rgb(0 0 0/.75),0 0 0 1px rgb(255 255 255/.14);opacity:0}
 #splash .sp-ic svg{width:100%;height:100%;display:block}
 #splash .sp-coin{position:absolute;z-index:3;left:50%;top:-90px;width:30px;height:30px;margin-left:-15px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7d6,#fbbf24 55%,#b45309);box-shadow:0 0 16px rgb(253 230 138/.65),inset 0 0 0 2px rgb(255 247 214/.5);opacity:0}
 #splash .sp-spk{position:absolute;z-index:3;left:50%;top:50%;width:2px;height:10px;margin:-5px 0 0 -1px;border-radius:2px;background:#fde68a;opacity:0}
-#splash .sp-dots{position:absolute;left:50%;bottom:calc(14% + env(safe-area-inset-bottom));display:flex;gap:7px;transform:translateX(-50%);opacity:0}
+#splash .sp-dots{position:absolute;left:50%;bottom:calc(14% + env(safe-area-inset-bottom) * 2);display:flex;gap:7px;transform:translateX(-50%);opacity:0}
 #splash .sp-dots i{width:6px;height:6px;border-radius:50%;background:rgb(255 255 255/.55)}
 #splash::after{content:'';position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 130px);background:linear-gradient(#0b0a12,#0b0a12 env(safe-area-inset-top),rgb(11 10 18/.55) calc(env(safe-area-inset-top) + 45px),rgb(11 10 18/0));pointer-events:none}
 :root.spl #splash{background:linear-gradient(180deg,#f3eff5 0,#f3eff5 env(safe-area-inset-top),#eef1f8 calc(env(safe-area-inset-top) + 170px))}
