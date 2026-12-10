@@ -786,6 +786,30 @@ async function fetchPx(force){const syms=[...new Set((S.inv||[]).filter(a=>!(a.m
     S.pxAt=Date.now();save();if(!ok&&syms.length)pxErr=T('Harga tidak ditemukan. Cek kode aset.','No prices found. Check the asset codes.')}
   catch(e){pxErr=T('Gagal mengambil harga. Cek internet atau alamat sumber harga.','Could not load prices. Check your connection or price source URL.')}
   pxBusy=false;if(ui.v==='goals'&&(ui.aseg||'inv')==='inv'&&!ui.open){const busySheet=scrim.classList.contains('open')&&!scrim.classList.contains('closing');if(busySheet)updPxStatus();else render()}}
+// pull to refresh prices, only on Aset > Investasi
+(()=>{const ind=document.createElement('div');ind.id='ptr';ind.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>';document.body.appendChild(ind);
+  const TH=72;let y0=null,dy=0,busy=false;const on=()=>ui.v==='goals'&&(ui.aseg||'inv')==='inv'&&!ui.open&&!scrim.classList.contains('open');
+  const show=(p,rot)=>{ind.style.transition='none';ind.style.opacity=Math.min(1,p*1.4);ind.style.transform=`translateY(${Math.min(TH,p*TH)-30}px) scale(${.6+.4*Math.min(1,p)})`;ind.firstChild.style.transform=`rotate(${rot}deg)`};
+  const hide=()=>{ind.style.transition='opacity .25s,transform .3s';ind.style.opacity=0;ind.style.transform='translateY(-30px) scale(.6)';ind.classList.remove('spin');ind.firstChild.style.transform=''};
+  app.addEventListener('touchstart',e=>{if(busy||!on()||app.scrollTop>0||e.touches.length>1){y0=null;return}y0=e.touches[0].clientY;dy=0},{passive:true});
+  app.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy<=0||app.scrollTop>0){if(dy<0)y0=null;show(0,0);return}const p=dy/TH/1.6;show(p,p*270)},{passive:true});
+  const end=async()=>{if(y0==null)return;y0=null;const p=dy/TH/1.6;dy=0;if(p<1){hide();return}
+    busy=true;ind.style.transition='transform .2s';ind.style.opacity=1;ind.style.transform=`translateY(${TH-30}px) scale(1)`;ind.classList.add('spin');if(navigator.vibrate)navigator.vibrate(8);
+    const t0=Date.now();try{await fetchPx(true)}catch(e){}const w=Math.max(0,600-(Date.now()-t0));setTimeout(()=>{hide();busy=false;toast(pxErr?pxErr:T('Harga diperbarui','Prices updated'))},w)};
+  app.addEventListener('touchend',end);app.addEventListener('touchcancel',()=>{y0=null;hide()})})();
+// asset badge: the asset's own colour as frosted glass, ticker text on top (no logos)
+const ACOL={BTC:'#f7931a',ETH:'#627eea',SOL:'#9945ff',USDT:'#26a17b',USDC:'#2775ca',BNB:'#f0b90b',XRP:'#23292f',DOGE:'#c2a633',ADA:'#0033ad',TON:'#0098ea',
+  BBCA:'#0060af',BBRI:'#00529c',BMRI:'#003d79',BBNI:'#f15a22',BRIS:'#00a39d',TLKM:'#e4252b',ASII:'#1d4f91',GOTO:'#00aa13',UNVR:'#1f36c7',ICBP:'#e31e24',ANTM:'#c9a227',ADRO:'#0b6e4f',
+  AAPL:'#3a3a3c',NVDA:'#76b900',MSFT:'#00a4ef',GOOGL:'#4285f4',GOOG:'#4285f4',AMZN:'#ff9900',META:'#0866ff',TSLA:'#cc0000',VOO:'#8b1e2d',QQQ:'#3b82f6',
+  USD:'#2e7d32',SGD:'#c8102e',JPY:'#bc002d',EUR:'#003399',GBP:'#012169',AUD:'#00843d',MYR:'#010066'};
+function assetBadge(a){const tk=String(a.code||'').toUpperCase().replace(/[-.].*$/,'');
+  const metal=a.kind==='gold'?['#fde68a','#d4a20b','#7c5a05','#3b2a03','Au']:a.kind==='silver'?['#f8fafc','#b8c2cf','#5b6675','#1e293b','Ag']:null;
+  let t=metal?metal[4]:a.kind==='manual'?String(a.name||a.code||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase():tk.slice(0,5);if(!t)t='?';
+  let c=ACOL[tk];if(!c&&!metal){let h=0;for(const ch of (tk||a.name||'?'))h=(h*31+ch.charCodeAt(0))>>>0;c=`hsl(${h%360} 62% 46%)`}
+  const fs=t.length<=2?15:t.length===3?13:t.length===4?11.5:10,fg=metal?metal[3]:'#fff';
+  const bg=metal?`radial-gradient(70% 70% at 25% 20%,${metal[0]},transparent 70%),radial-gradient(80% 80% at 85% 90%,${metal[2]},transparent 70%),${metal[1]}`
+    :`radial-gradient(70% 70% at 22% 18%,color-mix(in srgb,${c} 55%,#fff),transparent 70%),radial-gradient(80% 80% at 88% 92%,color-mix(in srgb,${c} 70%,#000),transparent 72%),${c}`;
+  return`<span class="ib" style="background:${bg};color:${fg};font-size:${fs}px;text-shadow:${metal?'none':'0 1px 2px rgb(0 0 0/.25)'};box-shadow:inset 0 1px 0 rgb(255 255 255/.45),inset 0 0 0 1px rgb(255 255 255/.12),0 6px 14px -8px ${metal?'rgb(0 0 0/.5)':c}">${esc(t)}</span>`}
 function pxLoop(){clearInterval(pxTimer);if(ui.v==='goals'&&(ui.aseg||'inv')==='inv'){fetchPx(false);pxTimer=setInterval(()=>{if(!document.hidden)fetchPx(true)},60000)}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ui.v==='goals'&&(ui.aseg||'inv')==='inv')fetchPx(false)});
 function updPxStatus(){const el=document.getElementById('pxs');if(el)el.innerHTML=pxStatusHTML()}
@@ -804,7 +828,7 @@ function invBody(){const L=S.inv||[];const t=invTotals();
    ${kinds.length?`<div class="comp">${kinds.map(([k,v])=>`<i style="width:${(v/t.v*100).toFixed(2)}%;background:${AK[k].c}"></i>`).join('')}</div><div class="cleg">${kinds.map(([k,v])=>`<span><i style="background:${AK[k].c}"></i>${esc(akL(k))} ${Math.round(v/t.v*100)}%</span>`).join('')}</div>`:''}</section>
    <div class="h2r"><h2>${T('Aset saya','My assets')} <span class="note" style="font-weight:600">(${L.length})</span></h2><div id="pxs" class="pxs">${pxStatusHTML()}</div></div>
    <div class="grp">${[...L].map(a=>[a,invVal(a)]).sort((x,y)=>y[1].v-x[1].v).map(([a,x])=>{const code=(a.kind==='gold'?'Au':a.kind==='silver'?'Ag':String(a.code||a.name||'?').toUpperCase().replace(/[-.].*$/,'').slice(0,4));
-     return`<button class="inv" data-inv="${esc(a.id)}"><span class="ib" style="background:${AK[a.kind].c}22;color:${AK[a.kind].c}">${esc(code)}</span><span class="im"><b>${esc(a.name||code)}</b><small>${esc(fmtQ(a))}${a.where?' · '+esc(a.where):''} · <span class="num">${x.pr.none?T('harga belum ada','no price yet'):rp(x.pr.p)}</span>${x.pr.dayp!=null?` <span class="${x.pr.dayp>=0?'up':'dn'}">${pctS(x.pr.dayp)}</span>`:''}${x.pr.auto===false?' · '+T('manual','manual'):''}</small></span><span class="iv"><b class="num">${rp(x.v)}</b><small class="num ${x.pl>=0?'up':'dn'}">${a.avg?rpS(x.pl)+' · '+pctS(x.plp):''}</small></span></button>`}).join('')}</div>
+     return`<button class="inv" data-inv="${esc(a.id)}">${assetBadge(a)}<span class="im"><b>${esc(a.name||code)}</b><small>${esc(fmtQ(a))}${a.where?' · '+esc(a.where):''} · <span class="num">${x.pr.none?T('harga belum ada','no price yet'):rp(x.pr.p)}</span>${x.pr.dayp!=null?` <span class="${x.pr.dayp>=0?'up':'dn'}">${pctS(x.pr.dayp)}</span>`:''}${x.pr.auto===false?' · '+T('manual','manual'):''}</small></span><span class="iv"><b class="num">${rp(x.v)}</b><small class="num ${x.pl>=0?'up':'dn'}">${a.avg?rpS(x.pl)+' · '+pctS(x.plp):''}</small></span></button>`}).join('')}</div>
    <button class="ghost" id="addInv2">+ ${T('Tambah aset','Add asset')}</button>
 `}
 function vAssets(){const nw=netWorth();const seg=ui.aseg||'inv';
