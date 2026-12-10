@@ -2,7 +2,7 @@
 // The page opens from the cache right away. A fresh copy is fetched in the background;
 // when it differs, the cache is updated and open pages are told, so they can switch
 // to it quietly behind the splash screen.
-const CACHE = 'dompet-v65';
+const CACHE = 'dompet-v66';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));

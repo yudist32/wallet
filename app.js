@@ -252,33 +252,38 @@ async function copyText(t){try{await navigator.clipboard.writeText(t);return tru
 function inqSheet(){if(!S.inq){S.inq=newInq();save()}let mode='sms';
   const B=(id,en)=>`<b style="font-size:inherit;font-weight:700">${id}</b>${S.lang==='en'?'':` <span style="color:var(--mut);font-weight:500">(${en})</span>`}`;
   const short=()=>{const c=S.inq;return '…/inbox/'+c.slice(0,4)+'…'+c.slice(-3)};
-  const steps=()=>{const L=[
-    `${T('Buka app','Open the')} ${B('Pintasan','Shortcuts')} → ${T('tab','the')} ${B('Otomatisasi','Automation')} ${T('di bawah','tab')}`,
-    `${T('Ketuk','Tap')} <b>+</b> ${T('di kanan atas','at the top right')}`,
-    mode==='sms'?`${T('Pilih','Choose')} ${B('Pesan','Message')}`:`${T('Pilih','Choose')} ${B('Email','Email')}`,
-    mode==='sms'?`${T('Ketuk','Tap')} ${B('Pesan Berisi','Message Contains')} → ${T('ketik','type')} <code>Rp</code>. ${T('Kalau mau, pilih juga','Optionally set')} ${B('Pengirim','Sender')} ${T('(nomor SMS bank)','(the bank SMS number)')}`
-      :`${T('Ketuk','Tap')} ${B('Pengirim','Sender')} → ${T('tambahkan alamat email bank atau e-wallet (boleh lebih dari satu). Biarkan','add the bank or e-wallet email addresses (more than one is fine). Leave')} ${B('Subjek Berisi','Subject Contains')} ${T('kosong, supaya email transfer, transaksi, maupun pembayaran semuanya ikut. Email tanpa nominal Rupiah (misalnya promo) dibuang otomatis oleh app.','empty so transfers, purchases and payments all come through. Emails without a Rupiah amount (like promos) are dropped by the app.')}`,
-    `${T('Pilih','Choose')} ${B('Jalankan Segera','Run Immediately')} → ${B('Berikutnya','Next')}`,
-    `${T('Ketuk','Tap')} ${B('Otomatisasi Kosong Baru','New Blank Automation')}`,
+  const li=(x,n)=>`<li style="display:flex;gap:10px;align-items:flex-start;padding:7px 0"><span style="flex:none;width:22px;height:22px;border-radius:50%;background:rgb(127 127 127/.18);display:grid;place-items:center;font-size:12px;font-weight:800">${n}</span><span style="line-height:1.45">${x}</span></li>`;
+  const ol=(L,k0=0)=>`<ol style="list-style:none;padding:0;margin:4px 0 0">${L.map((x,k)=>li(x,k0+k+1)).join('')}</ol>`;
+  const hl=(title,L,k0)=>`<div style="border:1.5px solid #f59e0b;background:rgb(245 158 11/.10);border-radius:14px;padding:4px 12px;margin:6px 0"><div style="font-size:12px;font-weight:800;color:#b45309;padding-top:6px">${title}</div>${ol(L,k0)}</div>`;
+  const stepsA=()=>{const L=[
+    `${T('Buka app','Open the')} ${B('Pintasan','Shortcuts')} → ${T('tab','the')} ${B('Pintasan','Shortcuts')} ${T('(bukan Otomatisasi)','tab (not Automation)')}`,
+    `${T('Ketuk','Tap')} <b>+</b> ${T('di kanan atas. Ketuk judul di atas, ganti nama jadi','at the top right. Tap the title and rename it to')} <code>Kirim ke Wallet</code>`,
     `${T('Ketuk','Tap')} ${B('Tambah Tindakan','Add Action')} → ${T('cari','search')} <code>URL</code> → ${T('pilih','pick')} ${B('Dapatkan Isi URL','Get Contents of URL')}`,
     `${T('Ketuk tulisan biru','Tap the blue word')} <b>URL</b> → ${T('tempel alamat dari Langkah 1','paste the address from Step 1')}`,
     `${T('Ketuk panah','Tap the arrow')} <b>›</b> ${T('di tindakan itu untuk membuka pilihannya','on that action to show its options')}`];
-  const K=[
-    `${B('Metode','Method')} → ${T('pilih','choose')} <b>POST</b>`,
+    const K=[`${B('Metode','Method')} → ${T('pilih','choose')} <b>POST</b>`,
     `${B('Isi Permintaan','Request Body')} → ${T('pilih','choose')} <b>JSON</b>`,
     `${T('Ketuk','Tap')} ${B('Tambah Bidang Baru','Add new field')} → ${B('Teks','Text')}`,
     `${T('Kolom','In')} ${B('Kunci','Key')} ${T('ketik','type')} <code>text</code>. ${T('Kolom','In')} ${B('Teks','Text')} ${T('ketuk lalu pilih','tap, then choose')} ${B('Input Pintasan','Shortcut Input')}`];
-  const li=(x,n)=>`<li style="display:flex;gap:10px;align-items:flex-start;padding:7px 0"><span style="flex:none;width:22px;height:22px;border-radius:50%;background:rgb(127 127 127/.18);display:grid;place-items:center;font-size:12px;font-weight:800">${n}</span><span style="line-height:1.45">${x}</span></li>`;
-  return`<ol style="list-style:none;padding:0;margin:6px 0 0">${L.map((x,k)=>li(x,k+1)).join('')}</ol>
-    <div style="border:1.5px solid #f59e0b;background:rgb(245 158 11/.10);border-radius:14px;padding:4px 12px;margin:6px 0"><div style="font-size:12px;font-weight:800;color:#b45309;padding-top:6px">${T('PALING SERING SALAH, PERIKSA LAGI','MOST COMMON MISTAKES, DOUBLE-CHECK')}</div><ol style="list-style:none;padding:0;margin:0">${K.map((x,k)=>li(x,L.length+k+1)).join('')}</ol></div>
-    <ol style="list-style:none;padding:0;margin:0">${li(`${T('Ketuk','Tap')} ${B('Selesai','Done')}`,L.length+K.length+1)}</ol>`};
-  const card=(n,title,body)=>`<div class="box" style="padding:14px 16px;margin-top:12px"><div style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><span style="width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800;font-size:13px">${n}</span><b style="font-size:17px">${title}</b></div>${body}</div>`;
+    return ol(L)+hl(T('PALING SERING SALAH, PERIKSA LAGI','MOST COMMON MISTAKES, DOUBLE-CHECK'),K,L.length)+ol([`${T('Ketuk','Tap')} ${B('Selesai','Done')}`],L.length+K.length)};
+  const stepsB=()=>{const L=[
+    `${T('Di app','In')} ${B('Pintasan','Shortcuts')}, ${T('buka tab','open the')} ${B('Otomatisasi','Automation')} → ${T('ketuk','tap')} <b>+</b>`,
+    mode==='sms'?`${T('Pilih','Choose')} ${B('Pesan','Message')}`:`${T('Pilih','Choose')} ${B('Email','Email')}`,
+    mode==='sms'?`${T('Ketuk','Tap')} ${B('Pengirim','Sender')} → ${T('pilih nomor atau nama pengirim SMS bank','pick the bank SMS sender')}`
+      :`${T('Ketuk','Tap')} ${B('Pengirim','Sender')} → ${T('isi alamat email bank, persis seperti yang tertera di email notifikasinya','enter the bank email exactly as shown in its notification emails')}. ${T('Biarkan','Leave')} ${B('Subjek Berisi','Subject Contains')} ${T('kosong','empty')}`,
+    `${T('Pilih','Choose')} ${B('Jalankan Segera','Run Immediately')} → ${B('Berikutnya','Next')} → ${B('Otomatisasi Kosong Baru','New Blank Automation')}`,
+    `${T('Ketuk','Tap')} ${B('Tambah Tindakan','Add Action')} → ${T('cari','search')} <code>${T('Jalankan Pintasan','Run Shortcut')}</code> → ${T('pilih','pick')} ${B('Jalankan Pintasan','Run Shortcut')}`,
+    `${T('Ketuk tulisan biru','Tap the blue word')} ${B('Pintasan','Shortcut')} → ${T('pilih','choose')} <b>Kirim ke Wallet</b>`,
+    `${T('Ketuk','Tap')} ${B('Selesai','Done')}`];
+    return ol(L)+`<p class="note" style="margin:6px 0 0">${T('Ulangi untuk setiap bank atau e-wallet. Email tanpa nominal Rupiah (misalnya promo) dibuang otomatis oleh app.','Repeat for each bank or e-wallet. Messages without a Rupiah amount (like promos) are dropped by the app.')}</p>`};
+  const card=(n,title,body)=>`<div class="box" style="padding:14px 16px;margin-top:12px"><div style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><span style="min-width:26px;height:26px;padding:0 6px;border-radius:13px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800;font-size:13px">${n}</span><b style="font-size:17px">${title}</b></div>${body}</div>`;
   const draw=()=>{sheet.innerHTML=`<div class="grab"></div><h3>${T('Catat otomatis dari SMS & email','Auto-log from SMS & email')}</h3>
   <p class="note" style="margin-top:-4px">${T('SMS atau email transaksi dari bank dikirim otomatis oleh Pintasan iPhone. Saat Wallet dibuka, transaksinya muncul di daftar Perlu dicek.','Bank SMS or email is sent automatically by an iPhone Shortcut. When Wallet opens, it shows up under To review.')}</p>
   ${card(1,T('Salin alamat pribadi','Copy your private address'),`<p class="note" style="margin:0 0 10px">${T('Alamat ini khusus untuk HP ini. Jangan dibagikan.','This address is only for this phone. Do not share it.')}</p>
     <div style="font-family:ui-monospace,Menlo,monospace;font-size:14px;color:var(--mut);margin-bottom:10px">${esc(short())}</div>
     <button class="go" id="inqCp" type="button">${T('Salin alamat','Copy address')}</button>`)}
-  ${card(2,T('Buat Pintasan','Create the Shortcut'),`<div class="seg" id="inqMode" style="margin-bottom:4px"><button type="button" data-im="sms" aria-pressed="${mode==='sms'}">SMS</button><button type="button" data-im="email" aria-pressed="${mode==='email'}">Email</button></div>${steps()}`)}
+  ${card('2a',T('Buat Pintasan "Kirim ke Wallet"','Create the "Kirim ke Wallet" Shortcut'),`<p class="note" style="margin:0 0 4px">${T('Cukup sekali. Pintasan ini dipakai oleh semua otomatisasi di langkah 2b.','Only once. Every automation in step 2b uses it.')}</p>${stepsA()}`)}
+  ${card('2b',T('Buat otomatisasi untuk tiap bank','Add an automation per bank'),`<div class="seg" id="inqMode" style="margin-bottom:4px"><button type="button" data-im="sms" aria-pressed="${mode==='sms'}">SMS</button><button type="button" data-im="email" aria-pressed="${mode==='email'}">Email</button></div>${stepsB()}`)}
   ${card(3,T('Uji','Test'),`<p class="note" style="margin:0 0 10px">${T('Pastikan Worker tersambung. Transaksi uji Rp 12.345 akan muncul di daftar Perlu dicek.','Checks the Worker. A test transaction of Rp 12.345 appears under To review.')}</p>
     <button class="go" id="inqTest" type="button" style="background:rgb(127 127 127/.16);color:var(--ink)">${T('Kirim pesan uji','Send a test message')}</button><div id="inqSt" class="note" style="margin-top:8px;min-height:1.2em"></div>`)}
   <h2 style="margin-top:22px">${T('Lainnya','More')}</h2>
@@ -1249,7 +1254,7 @@ ui.anim=true;render();
   const ap=document.querySelector('.app');if(ap)ap.animate([{transform:'scale(.97)',opacity:lt?1:.6},{transform:'none',opacity:1}],{duration:540,delay:H+TO,easing:E,fill:'backwards'});
   out.onfinish=()=>done(me);setTimeout(()=>done(me),5000)})}
   play();
-  let hid=0;const back=()=>{if(hid&&Date.now()-hid>=30000){if(window.__upd){location.reload();return}play();try{navigator.serviceWorker.controller&&navigator.serviceWorker.controller.postMessage('check')}catch(e){}}hid=0};
+  let hid=0;const back=()=>{if(hid&&Date.now()-hid>=60000){if(window.__upd){location.reload();return}play();try{navigator.serviceWorker.controller&&navigator.serviceWorker.controller.postMessage('check')}catch(e){}}hid=0};
   document.addEventListener('visibilitychange',()=>{if(document.hidden)hid=Date.now();else back()});
   addEventListener('pagehide',()=>{if(!hid)hid=Date.now()});addEventListener('pageshow',e=>{if(e.persisted)back()});
   window.__splash=play})();
