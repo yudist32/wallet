@@ -917,6 +917,22 @@ function render(){
   if(ui.anim){ui.anim=false;requestAnimationFrame(()=>animIn(app))}
 }
 const VIEWS=['budget','spend','cards','goals'];
+// swipe left/right on the page to move between the four tabs
+(()=>{let d=null;const W=()=>app.clientWidth||innerWidth;
+  const blocked=t=>{if(scrim.classList.contains('open')||ui.open||document.getElementById('splash')?.style.display==='')return true;
+    if(t.closest('input,textarea,select,[contenteditable],.seg,.icg,[data-noswipe]'))return true;
+    for(let e=t;e&&e!==app;e=e.parentElement){if(e.scrollWidth>e.clientWidth+2){const o=getComputedStyle(e).overflowX;if(o==='auto'||o==='scroll')return true}}return false};
+  const swallow=()=>{const f=ev=>{ev.stopPropagation();ev.preventDefault()};document.addEventListener('click',f,{capture:true,once:true});setTimeout(()=>document.removeEventListener('click',f,true),400)};
+  app.addEventListener('touchstart',e=>{if(e.touches.length>1||blocked(e.target)){d=null;return}const t=e.touches[0];d={x0:t.clientX,y0:t.clientY,t0:performance.now(),on:false,dx:0}},{passive:true});
+  app.addEventListener('touchmove',e=>{if(!d)return;const t=e.touches[0],dx=t.clientX-d.x0,dy=t.clientY-d.y0;
+    if(!d.on){if(Math.abs(dx)<10&&Math.abs(dy)<10)return;if(Math.abs(dx)>Math.abs(dy)*1.3){d.on=true;d.x0=t.clientX-Math.sign(dx)*10}else{d=null;return}}
+    e.preventDefault();let x=t.clientX-d.x0;const i=VIEWS.indexOf(ui.v);if((x>0&&i===0)||(x<0&&i===VIEWS.length-1))x=x/3.5;d.dx=x;
+    app.style.transition='none';app.style.transform=`translateX(${x}px)`;app.style.opacity=String(1-Math.min(.35,Math.abs(x)/W()*.6))},{passive:false});
+  const end=()=>{if(!d)return;const x=d;d=null;if(!x.on)return;swallow();const i=VIEWS.indexOf(ui.v),dir=x.dx<0?1:-1,v=Math.abs(x.dx)/Math.max(1,performance.now()-x.t0),n=VIEWS[i+dir];
+    if(n&&(Math.abs(x.dx)>W()*.22||(v>.45&&Math.abs(x.dx)>40))){app.style.transition='transform .16s cubic-bezier(.4,0,1,1),opacity .16s';app.style.transform=`translateX(${-dir*W()*.4}px)`;app.style.opacity='0';
+      setTimeout(()=>{app.style.transition='none';app.style.transform='';app.style.opacity='';go(n)},150)}
+    else{app.style.transition='transform .3s cubic-bezier(.2,.9,.25,1),opacity .3s';app.style.transform='';app.style.opacity='';setTimeout(()=>{app.style.transition=''},320)}};
+  app.addEventListener('touchend',end);app.addEventListener('touchcancel',()=>{if(d&&d.on){app.style.transition='transform .3s';app.style.transform='';app.style.opacity=''}d=null})})();
 function go(v){const dir=Math.sign(VIEWS.indexOf(v)-VIEWS.indexOf(ui.v));ui.v=v;ui.deal=true;ui.anim=true;try{history.replaceState(null,'','#'+v)}catch(e){}app.scrollTop=0;render();
   if(dir&&motionOK())app.animate([{opacity:0,transform:`translateX(${dir*22}px)`},{opacity:1,transform:'none'}],{duration:340,easing:'cubic-bezier(.2,.8,.2,1)'})}
 
