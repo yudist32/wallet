@@ -1160,7 +1160,7 @@ ui.anim=true;render();
   qa('.sp-spk').forEach(d=>{const a=+d.dataset.a;A(d,[{opacity:0,transform:`rotate(${a}deg) translateY(-62px) scaleY(.4)`},{opacity:1,transform:`rotate(${a}deg) translateY(-76px) scaleY(1)`,offset:.35},{opacity:0,transform:`rotate(${a}deg) translateY(-90px) scaleY(.3)`}],{duration:520,delay:L,easing:'ease-out'})});
   A(q('.sp-dots'),[{opacity:0},{opacity:1}],{duration:300,delay:500});
   qa('.sp-dots i').forEach((d,i)=>A(d,[{opacity:.3,transform:'scale(.8)'},{opacity:1,transform:'scale(1.15)'},{opacity:.3,transform:'scale(.8)'}],{duration:600,delay:500+i*140,iterations:2,easing:'ease-in-out',fill:'none'}));
-  const T=1650,sysL=matchMedia('(prefers-color-scheme: light)').matches,appL=(()=>{try{return S.mode==='light'||(S.mode!=='dark'&&sysL)}catch(e){return sysL}})(),lt=sysL!==appL;
+  const T=1650,sysL=true,appL=(()=>{try{return S.mode==='light'||(S.mode!=='dark'&&sysL)}catch(e){return sysL}})(),lt=sysL!==appL;
   let wash=q('.sp-wash');if(!wash){wash=document.createElement('i');wash.className='sp-wash';sp.appendChild(wash)}
   const cy=Math.round(innerHeight/2-20);
   if(lt){A(wash,[{opacity:1,clipPath:`circle(0px at 50% ${cy}px)`},{opacity:1,clipPath:`circle(${Math.ceil(Math.hypot(innerWidth,Math.max(innerHeight,screen.height)))}px at 50% ${cy}px)`}],{duration:560,delay:T,easing:'cubic-bezier(.55,0,.25,1)'})}
