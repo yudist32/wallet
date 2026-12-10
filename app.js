@@ -229,7 +229,7 @@ function newInq(){const a='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz2345
 let inqBusy=false,inqAt=0;
 async function fetchInbox(force){if(!S.inq||inqBusy||!navigator.onLine)return;if(!force&&Date.now()-inqAt<15000)return;inqBusy=true;inqAt=Date.now();
   try{const r=await fetch(INQ_URL(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const items=(j.items||[]).filter(x=>x&&x.id&&x.text);if(!items.length)return;
-    S.inbox=S.inbox||[];const have=new Set(S.inbox.map(x=>x.id));let n=0;for(const x of items)if(!have.has(x.id)){S.inbox.push({id:x.id,t:x.t||Date.now(),text:String(x.text).slice(0,2000)});n++}
+    S.inbox=S.inbox||[];const have=new Set(S.inbox.map(x=>x.id));let n=0;for(const x of items)if(!have.has(x.id)&&(parseNotif(x.text).amt||0)>0){S.inbox.push({id:x.id,t:x.t||Date.now(),text:String(x.text).slice(0,2000)});n++}
     S.inqLast=Date.now();save();fetch(INQ_URL()+'?ids='+items.map(x=>x.id).join(','),{method:'DELETE'}).catch(()=>{});
     if(n){render();toast(T(n+' transaksi baru dari SMS/email perlu dicek',n+' new SMS/email transactions to review'))}}
   catch(e){}finally{inqBusy=false}}
@@ -257,7 +257,7 @@ function inqSheet(){if(!S.inq){S.inq=newInq();save()}let mode='sms';
     `${T('Ketuk','Tap')} <b>+</b> ${T('di kanan atas','at the top right')}`,
     mode==='sms'?`${T('Pilih','Choose')} ${B('Pesan','Message')}`:`${T('Pilih','Choose')} ${B('Email','Email')}`,
     mode==='sms'?`${T('Ketuk','Tap')} ${B('Pesan Berisi','Message Contains')} → ${T('ketik','type')} <code>Rp</code>. ${T('Kalau mau, pilih juga','Optionally set')} ${B('Pengirim','Sender')} ${T('(nomor SMS bank)','(the bank SMS number)')}`
-      :`${T('Ketuk','Tap')} ${B('Pengirim','Sender')} ${T('→ masukkan alamat email bank, atau','→ enter the bank email, or')} ${B('Subjek Berisi','Subject Contains')} → <code>transaksi</code>`,
+      :`${T('Ketuk','Tap')} ${B('Pengirim','Sender')} → ${T('tambahkan alamat email bank atau e-wallet (boleh lebih dari satu). Biarkan','add the bank or e-wallet email addresses (more than one is fine). Leave')} ${B('Subjek Berisi','Subject Contains')} ${T('kosong, supaya email transfer, transaksi, maupun pembayaran semuanya ikut. Email tanpa nominal Rupiah (misalnya promo) dibuang otomatis oleh app.','empty so transfers, purchases and payments all come through. Emails without a Rupiah amount (like promos) are dropped by the app.')}`,
     `${T('Pilih','Choose')} ${B('Jalankan Segera','Run Immediately')} → ${B('Berikutnya','Next')}`,
     `${T('Ketuk','Tap')} ${B('Otomatisasi Kosong Baru','New Blank Automation')}`,
     `${T('Ketuk','Tap')} ${B('Tambah Tindakan','Add Action')} → ${T('cari','search')} <code>URL</code> → ${T('pilih','pick')} ${B('Dapatkan Isi URL','Get Contents of URL')}`,
