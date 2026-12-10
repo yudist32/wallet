@@ -41,7 +41,7 @@ const catIco=id=>cic((CATS[id]||CATS.lainnya)[2]);
 const OUT=['makan','transport','belanja','tagihan','hiburan','kesehatan','langganan'],IN=['gaji','masuk'];
 const BASE_OUT=[...OUT],BASE_IN=[...IN],BASE_CATS={...CATS};
 const PAL=['#f97316','#ef4444','#ec4899','#d946ef','#8b5cf6','#6366f1','#3b82f6','#0ea5e9','#14b8a6','#10b981','#84cc16','#eab308','#a16207','#64748b'];
-function syncCats(){for(const k of Object.keys(CATS))if(!BASE_CATS[k])delete CATS[k];OUT.length=0;OUT.push(...BASE_OUT);IN.length=0;IN.push(...BASE_IN);
+function syncCats(){for(const k of Object.keys(CATS))if(!BASE_CATS[k])delete CATS[k];const hid=new Set((S&&S.hcats)||[]);OUT.length=0;OUT.push(...BASE_OUT.filter(k=>!hid.has(k)));IN.length=0;IN.push(...BASE_IN.filter(k=>!hid.has(k)));
   for(const c of (S.cats||[])){CATS[c.id]=[c.name,c.color,c.icon||guessIcon(c.name)];if(c.type==='in')IN.push(c.id);else OUT.push(c.id)}}
 const BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 const HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
@@ -906,6 +906,24 @@ const close=()=>{sheet.onclick=null;if(!scrim.classList.contains('open')){sheet.
   closeT=setTimeout(()=>{closeT=null;sheet.classList.remove('closing');scrim.classList.remove('open','closing');sheet.innerHTML=''},220)};
 new MutationObserver(()=>{if(closeT&&sheet.childElementCount){clearTimeout(closeT);closeT=null;sheet.classList.remove('closing');scrim.classList.remove('closing');scrim.classList.add('open');sheet.style.animation='none';void sheet.offsetWidth;sheet.style.animation=''}}).observe(sheet,{childList:true});
 scrim.addEventListener('click',e=>{if(e.target===scrim)close()});
+// swipe a sheet down to dismiss it; the sheet follows the finger
+(()=>{let d=null;const H=()=>sheet.getBoundingClientRect().height||1;
+  const reset=()=>{sheet.style.transition='';sheet.style.transform='';scrim.style.backgroundColor=''};
+  sheet.addEventListener('touchstart',e=>{if(!scrim.classList.contains('open')||e.touches.length>1)return;const t=e.touches[0];
+    const top=t.clientY-sheet.getBoundingClientRect().top<52||!!e.target.closest('.grab');
+    if(sheet.scrollTop>2&&!top){d=null;return}
+    d={y0:t.clientY,x0:t.clientX,t0:performance.now(),on:false,dy:0,top}},{passive:true});
+  sheet.addEventListener('touchmove',e=>{if(!d)return;const t=e.touches[0],dy=t.clientY-d.y0,dx=t.clientX-d.x0;
+    if(!d.on){if(Math.abs(dx)>Math.abs(dy)&&Math.abs(dx)>8){d=null;return}
+      if(dy<-6){d=null;return}
+      if(dy>8&&(sheet.scrollTop<=0||d.top)){d.on=true;d.y0=t.clientY;d.t0=performance.now();const a=document.activeElement;if(a&&sheet.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))a.blur()}else return}
+    e.preventDefault();d.dy=Math.max(0,t.clientY-d.y0);const r=Math.min(1,d.dy/H());
+    sheet.style.transition='none';sheet.style.transform=`translateY(${d.dy}px)`;scrim.style.backgroundColor=`rgb(0 0 0/${(.28*(1-r)).toFixed(3)})`},{passive:false});
+  const end=()=>{if(!d)return;const x=d;d=null;if(!x.on)return;const v=x.dy/Math.max(1,performance.now()-x.t0);
+    if(x.dy>H()*.28||(v>.55&&x.dy>40)){const h=H();sheet.style.transition='transform .22s cubic-bezier(.4,0,1,1)';sheet.style.transform=`translateY(${h+40}px)`;scrim.style.transition='background-color .22s';scrim.style.backgroundColor='rgb(0 0 0/0)';
+      setTimeout(()=>{sheet.style.opacity='0';close();setTimeout(()=>{reset();sheet.style.opacity='';scrim.style.transition=''},320)},210)}
+    else{sheet.style.transition='transform .32s cubic-bezier(.2,.9,.25,1)';sheet.style.transform='';scrim.style.transition='background-color .32s';scrim.style.backgroundColor='';setTimeout(()=>{sheet.style.transition='';scrim.style.transition=''},340)}};
+  sheet.addEventListener('touchend',end);sheet.addEventListener('touchcancel',end)})();
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(scrim.classList.contains('open'))close();else closeDetail()});
 const opts=(list,sel)=>list.map(c=>`<option value="${esc(c.id)}" ${c.id===sel?'selected':''}>${esc(c.bank+' '+c.name)}</option>`).join('');
 
@@ -960,12 +978,12 @@ function parseNotif(raw){
   return r;
 }
 function addSheet(pre,ed,ptype,ptext){
-  let parsedNote=null;let type=ed?ed.type:(ptype||'out'),cat=ed?ed.cat:'makan',ncOpen=false,ncCol=PAL[(S.cats||[]).length%PAL.length];
+  let parsedNote=null;let type=ed?ed.type:(ptype||'out'),cat=ed?ed.cat:(OUT.includes('makan')?'makan':OUT[0]),ncOpen=false,ncCol=PAL[(S.cats||[]).length%PAL.length];
   const src=S.cards.filter(c=>c.kind!=='credit');
   const q=x=>sheet.querySelector(x);
   const def=ed?ed.card:((typeof pre==='string'&&pre)||ui.open||S.cards[0]?.id);
   const draw=()=>{const cs=type==='out'?OUT:IN;if(type!=='tf'&&!cs.includes(cat))cat=cs[0];
-    q('#cats').innerHTML=type==='tf'?'':cs.map(c=>`<button type="button" data-c="${c}" aria-pressed="${c===cat}"><span class="ci" style="color:${CATS[c][1]}">${catIco(c)}</span>${esc(CATS[c][0])}</button>`).join('')+`<button type="button" data-newc style="border-style:dashed;color:var(--mut)">+ Kategori</button>`;
+    q('#cats').innerHTML=type==='tf'?'':cs.map(c=>`<button type="button" data-c="${c}" aria-pressed="${c===cat}"><span class="ci" style="color:${CATS[c][1]}">${catIco(c)}</span>${esc(CATS[c][0])}</button>`).join('')+`<button type="button" data-newc style="border-style:dashed;color:var(--mut)">+ Kategori</button><button type="button" data-mngc style="border-style:dashed;color:var(--mut)">Atur</button>`;
     q('#nc').style.display=type!=='tf'&&ncOpen?'':'none';
     q('#cats').style.display=type==='tf'?'none':'';
     sheet.querySelectorAll('#tseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===type));
@@ -1000,7 +1018,7 @@ function addSheet(pre,ed,ptype,ptext){
     ncOpen=false;q('#ncN').value='';draw();toast('Kategori '+n+' ditambahkan')};
   q('#ncAdd').addEventListener('click',addNc);
   q('#ncN').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addNc()}});
-  q('#cats').addEventListener('click',e=>{if(e.target.closest('[data-newc]')){ncOpen=!ncOpen;draw();if(ncOpen)q('#ncN').focus();return}const b=e.target.closest('[data-c]');if(b){cat=b.dataset.c;draw()}});
+  q('#cats').addEventListener('click',e=>{if(e.target.closest('[data-mngc]')){catSheet();return}if(e.target.closest('[data-newc]')){ncOpen=!ncOpen;draw();if(ncOpen)q('#ncN').focus();return}const b=e.target.closest('[data-c]');if(b){cat=b.dataset.c;draw()}});
   const applyP=txt=>{const p=parseNotif(txt);const info=q('#pnInfo');
     if(!p.amt){info.innerHTML=`<div class="warn" style="margin:0 0 12px"><span>⚠</span><span>Nominal tidak ditemukan. Pastikan teks berisi jumlah seperti "Rp 50.000".</span></div>`;return}
     a.value=p.amt.toLocaleString('id-ID');type=p.type;if(p.cat)cat=p.cat;draw();
@@ -1099,7 +1117,8 @@ function cardSheet(c){
 function catSheet(editId){
   const ed=(S.cats||[]).find(c=>c.id===editId);let col=ed?ed.color:PAL[(S.cats||[]).length%PAL.length],typ=ed?ed.type:'out',icn=ed?(ed.icon||guessIcon(ed.name)):'tag',icnSet=!!ed;
   const cnt=id=>S.tx.filter(t=>t.cat===id).length;
-  const row=(id,custom)=>{const[n,c]=CATS[id];return`<div class="kl"><span class="ic" style="background:${c}22;color:${c}">${catIco(id)}</span><span><div style="font-weight:700">${esc(n)}</div><div style="font-size:13px;color:var(--mut)">${custom?'Kategori saya':'Bawaan'} · ${cnt(id)} transaksi</div></span>${custom?`<button type="button" class="rb" data-ke="${id}" aria-label="Edit ${esc(n)}">${IC.ed}</button><button type="button" class="rb" data-kd2="${id}" aria-label="Hapus ${esc(n)}">${IC.del}</button>`:'<span></span><span></span>'}</div>`};
+  const row=(id,custom)=>{const[n,c]=CATS[id];return`<div class="kl"><span class="ic" style="background:${c}22;color:${c}">${catIco(id)}</span><span><div style="font-weight:700">${esc(n)}</div><div style="font-size:13px;color:var(--mut)">${custom?'Kategori saya':'Bawaan'} · ${cnt(id)} transaksi</div></span>${custom?`<button type="button" class="rb" data-ke="${id}" aria-label="Edit ${esc(n)}">${IC.ed}</button><button type="button" class="rb" data-kd2="${id}" aria-label="Hapus ${esc(n)}">${IC.del}</button>`:`<span></span><button type="button" class="rb" data-kh="${id}" aria-label="Hapus ${esc(n)}">${IC.del}</button>`}</div>`};
+  const hrow=id=>{const[n,c]=CATS[id];return`<div class="kl" style="opacity:.7"><span class="ic" style="background:${c}22;color:${c}">${catIco(id)}</span><span><div style="font-weight:700">${esc(n)}</div><div style="font-size:13px;color:var(--mut)">Dihapus · ${cnt(id)} transaksi lama tetap tersimpan</div></span><span></span><button type="button" class="lnk" data-kr="${id}" style="font-weight:700">Pulihkan</button></div>`};
   sheet.innerHTML=`<div class="grab"></div><h3>${ed?'Edit kategori':'Kelola kategori'}</h3><form id="fk" novalidate>
   <div class="seg" id="kT" style="margin-bottom:12px"><button type="button" data-kt="out">Pengeluaran</button><button type="button" data-kt="in">Pemasukan</button></div>
   <div class="nc" style="margin:0 0 6px"><div class="r"><input id="kN" maxlength="18" placeholder="Nama kategori baru" value="${esc(ed?.name||'')}" aria-label="Nama kategori"><button class="go">${ed?'Simpan':'Tambah'}</button></div><div class="dots2" id="kP" style="margin-bottom:0"></div><div style="font-size:13px;font-weight:700;color:var(--mut);margin:12px 0 6px">Ikon</div><div class="icg" id="kI"></div></div>
@@ -1108,7 +1127,7 @@ function catSheet(editId){
   const upd=()=>{sheet.querySelectorAll('[data-kt]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.kt===typ);if(ed)b.disabled=b.dataset.kt!==typ});
     q('#kP').innerHTML=PAL.map(c=>`<button type="button" data-col="${c}" aria-pressed="${c===col}" style="background:${c}" aria-label="Warna ${c}"></button>`).join('');
     q('#kI').innerHTML=CI_KEYS.filter(k=>!['swap'].includes(k)).map(k=>`<button type="button" data-icn="${k}" aria-pressed="${k===icn}" style="--c:${col}" aria-label="Ikon ${k}">${cic(k)}</button>`).join('');
-    if(q('#kL')){const ids=typ==='in'?IN:OUT;const mine=ids.filter(id=>id.startsWith('u'));q('#kL').innerHTML=(mine.length?`<h2 style="margin-top:14px">Kategori saya</h2>`+mine.map(id=>row(id,1)).join(''):`<p class="note" style="margin-top:12px">Belum ada kategori buatan sendiri untuk ${typ==='in'?'pemasukan':'pengeluaran'}.</p>`)+`<h2>Bawaan</h2>`+ids.filter(id=>!id.startsWith('u')).map(id=>row(id,0)).join('')}};
+    if(q('#kL')){const ids=typ==='in'?IN:OUT;const mine=ids.filter(id=>id.startsWith('u'));q('#kL').innerHTML=(mine.length?`<h2 style="margin-top:14px">Kategori saya</h2>`+mine.map(id=>row(id,1)).join(''):`<p class="note" style="margin-top:12px">Belum ada kategori buatan sendiri untuk ${typ==='in'?'pemasukan':'pengeluaran'}.</p>`)+`<h2>Bawaan</h2>`+ids.filter(id=>!id.startsWith('u')).map(id=>row(id,0)).join('')+(()=>{const H=((S.hcats)||[]).filter(k=>(typ==='in'?BASE_IN:BASE_OUT).includes(k));return H.length?`<h2>Dihapus</h2>`+H.map(hrow).join(''):''})()}};
   upd();scrim.classList.add('open');
   q('#kT').addEventListener('click',e=>{const b=e.target.closest('[data-kt]');if(b&&!b.disabled){typ=b.dataset.kt;upd()}});
   q('#kP').addEventListener('click',e=>{const b=e.target.closest('[data-col]');if(b){col=b.dataset.col;upd()}});
@@ -1117,10 +1136,15 @@ function catSheet(editId){
   q('#kBack')?.addEventListener('click',()=>catSheet());
   q('#kL')?.addEventListener('click',e=>{let b;
     if(b=e.target.closest('[data-ke]'))catSheet(b.dataset.ke);
+    else if(b=e.target.closest('[data-kh]')){const id=b.dataset.kh;const pool=typ==='in'?IN:OUT;if(pool.length<=1){q('#kE').textContent='Minimal harus ada satu kategori.';return}
+      S.hcats=[...new Set([...(S.hcats||[]),id])];if(S.budget?.cats)delete S.budget.cats[id];if(ui.hi===id)ui.hi=null;syncCats();save();render();catSheet();
+      toast(`${CATS[id][0]} dihapus`,()=>{S.hcats=(S.hcats||[]).filter(k=>k!==id);syncCats();save();render();if(scrim.classList.contains('open'))catSheet()})}
+    else if(b=e.target.closest('[data-kr]')){const id=b.dataset.kr;S.hcats=(S.hcats||[]).filter(k=>k!==id);syncCats();save();render();catSheet();toast(`${CATS[id][0]} dipulihkan`)}
     else if(b=e.target.closest('[data-kd2]')){const id=b.dataset.kd2,k=S.cats.find(c=>c.id===id);if(!k)return;const old=JSON.stringify(S);const n=cnt(id);const to=k.type==='in'?'masuk':'lainnya';
       for(const t of S.tx)if(t.cat===id)t.cat=to;if(S.budget?.cats)delete S.budget.cats[id];S.cats=S.cats.filter(c=>c.id!==id);if(ui.hi===id)ui.hi=null;syncCats();save();render();catSheet();
       toast(`${k.name} dihapus${n?', '+n+' transaksi dipindah ke '+CATS[to][0]:''}`,()=>{S=JSON.parse(old);syncCats();save();render();if(scrim.classList.contains('open'))catSheet()})}});
   q('#fk').addEventListener('submit',e=>{e.preventDefault();const n=q('#kN').value.trim();if(!n){q('#kE').textContent='Isi nama kategori.';return}
+    const hidN=Object.entries(CATS).find(([k,v])=>((S.hcats)||[]).includes(k)&&v[0].toLowerCase()===n.toLowerCase());if(hidN&&!ed){S.hcats=S.hcats.filter(k=>k!==hidN[0]);syncCats();save();render();catSheet();toast(hidN[1][0]+' dipulihkan');return}
     const dup=Object.entries(CATS).some(([k,v])=>k!==editId&&v[0].toLowerCase()===n.toLowerCase());if(dup){q('#kE').textContent='Nama kategori sudah ada.';return}
     if(ed)Object.assign(ed,{name:n,color:col,icon:icn});else S.cats.push({id:'u'+uid(),name:n,color:col,type:typ,icon:icn});
     syncCats();save();render();catSheet();toast(ed?'Kategori diperbarui':'Kategori '+n+' ditambahkan')});
