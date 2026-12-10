@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Aplikasi pencatat keuangan pribadi berbahasa Indonesia bergaya aplikasi ponsel. Menampilkan grafik donat pengeluaran per kategori, tumpukan kartu debit, kredit dan e-wallet ala dompet digital yang bisa dibuka dan dibalik, target tabungan dengan cincin progres, serta anggaran bulanan dengan peringatan. Pengguna bisa menambah, mengubah dan menghapus kartu, e-wallet seperti GoPay, OVO, DANA, LinkAja dan ShopeePay, serta transaksi dalam Rupiah. Mirip money tracker atau budgeting app.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Wallet"><meta name="application-name" content="Wallet">
 <meta name="theme-color" id="tcolor" content="#0b0a12">
 <script>window.__spC=function(){var m;try{m=JSON.parse(localStorage.getItem('dompet-harian-v1')||'{}').mode}catch(e){}var l=m==='light'||(m!=='dark'&&matchMedia('(prefers-color-scheme: light)').matches);document.documentElement.classList.toggle('spl',l);return l?'#f3eff5':'#0b0a12'};(function(){var r=document.documentElement;r.style.background=__spC();try{document.getElementById('tcolor').setAttribute('content',__spC())}catch(e){}try{var m=JSON.parse(localStorage.getItem('dompet-harian-v1')||'{}').mode;if(m==='light'||m==='dark'){r.dataset.mode=m;r.style.setProperty('color-scheme',m,'important')}}catch(e){}})()</script>
@@ -98,7 +98,7 @@ button{cursor:pointer}
 :root.spl #splash .sp-ic{box-shadow:0 22px 40px -18px rgb(15 23 42/.45),0 0 0 1px rgb(15 23 42/.06)}
 :root.spl #splash .sp-spk{background:#f59e0b}
 :root.spl #splash .sp-dots i{background:rgb(15 23 42/.35)}
-:root.spl #splash::after{content:'';position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 110px);background:linear-gradient(#f3eff5,#f3eff5 env(safe-area-inset-top),rgb(243 239 245/0));pointer-events:none}
+:root.spl #splash::after{content:'';position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 110px);background:linear-gradient(rgb(22 18 34/.55),rgb(22 18 34/0) env(safe-area-inset-top)),linear-gradient(#f3eff5,#f3eff5 env(safe-area-inset-top),rgb(243 239 245/0));pointer-events:none}
 </style>
 
 </head>
@@ -467,7 +467,7 @@ body{background:transparent}
 .scrim{bottom:calc(0px - var(--gap))}
 .detail{bottom:calc(0px - var(--gap))}
 .dim{bottom:calc(0px - var(--gap))}
-.sbar{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);z-index:6;pointer-events:none;background:linear-gradient(var(--glass2),color-mix(in srgb,var(--bg2) 40%,transparent));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);-webkit-mask:linear-gradient(#000 70%,transparent);mask:linear-gradient(#000 70%,transparent)}
+.sbar{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);z-index:6;pointer-events:none;background:linear-gradient(light-dark(rgb(22 18 34/.55),transparent),light-dark(rgb(22 18 34/0),transparent)),linear-gradient(var(--glass2),color-mix(in srgb,var(--bg2) 40%,transparent));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);-webkit-mask:linear-gradient(#000 70%,transparent);mask:linear-gradient(#000 70%,transparent)}
 .app{padding-bottom:calc(112px + max(10px,env(safe-area-inset-bottom) - 10px))}
 .stack.pull{touch-action:none}
 .stack .slot{will-change:transform}
