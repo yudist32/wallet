@@ -60,6 +60,7 @@ if(S.v<5){if(!S.goals){S.goals=S.sample?SG():[];if(S.sample)S.tx.push(...SGT())}
 if(!Array.isArray(S.cats))S.cats=[];
 if(S.v<6){if(!S.inv)S.inv=S.sample?[{id:'i1',kind:'crypto',code:'BTC',name:'Bitcoin',qty:0.015,avg:1450000000,manual:0,where:'Indodax'},{id:'i2',kind:'idx',code:'BBCA',name:'Bank Central Asia',qty:5,avg:8900,manual:0,where:''},{id:'i3',kind:'gold',code:'',name:'Emas batangan',qty:10,avg:1350000,manual:0,where:''},{id:'i4',kind:'manual',code:'',name:'Reksa Dana Pasar Uang',qty:1,avg:5000000,manual:5180000,where:'Bibit'}]:[];S.px=S.px||{};S.v=6;save()}
 if(S.v<7){if(!Array.isArray(S.bills))S.bills=[];if(!S.sample){const SN={b1:'Sewa apartemen',b2:'Internet rumah',b3:'Asuransi kesehatan',b4:'Cicilan motor',b5:'Pulsa & data'};S.bills=S.bills.filter(b=>SN[b.id]!==b.name)}S.v=7;save()}
+if('inq' in S||'inbox' in S||'inqLast' in S){delete S.inq;delete S.inbox;delete S.inqLast;save()}
 if(S.calSub){const cs=S.calSub;delete S.calSub;save();try{const base=String(S.pxUrl==null?(/^yudist32\.github\.io$/i.test(location.hostname)?'https://dompet-harga.yudis4636.workers.dev':''):S.pxUrl).trim().replace(/\/+$/,'');if(base)fetch(base+'/cal/'+cs.id,{method:'DELETE',headers:{'X-Key':cs.key}}).catch(()=>{})}catch(e){}}
 const ui={v:'spend',m:null,kind:'debit',hi:null,open:null,deal:true};
 try{const h=location.hash.slice(1);if(['budget','spend','cards','goals'].includes(h))ui.v=h;if(h==='bills')ui.v='budget'}catch(e){}
@@ -119,7 +120,7 @@ function backupSheet(){
   const ask=()=>{const d=parse(q('#bkIn').value);if(!d){q('#bkE').textContent='Kode cadangan tidak valid. Pastikan disalin lengkap.';q('#bkConfirm').innerHTML='';return}
     q('#bkE').textContent='';q('#bkConfirm').innerHTML=`<div class="warn bad" style="margin-top:12px"><span>⚠</span><span>Data sekarang akan diganti dengan cadangan ini: ${d.cards.length} kartu · ${d.tx.length} transaksi · ${(d.goals||[]).length} target.</span></div><div class="act" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin:0"><button class="go" id="bkNo" style="background:var(--sf);color:var(--ink)">Batal</button><button class="go del" id="bkYes">Ganti data</button></div>`;
     q('#bkNo').addEventListener('click',()=>{q('#bkConfirm').innerHTML=''});
-    q('#bkYes').addEventListener('click',()=>{const old=JSON.stringify(S);S=d;delete S.calSub;if(!Array.isArray(S.bills))S.bills=[];if(!Array.isArray(S.cats))S.cats=[];if(!Array.isArray(S.goals))S.goals=[];if(!S.budget)S.budget={total:0,cats:{}};S.v=Math.max(S.v||0,5);
+    q('#bkYes').addEventListener('click',()=>{const old=JSON.stringify(S);S=d;delete S.calSub;delete S.inq;delete S.inbox;delete S.inqLast;if(!Array.isArray(S.bills))S.bills=[];if(!Array.isArray(S.cats))S.cats=[];if(!Array.isArray(S.goals))S.goals=[];if(!S.budget)S.budget={total:0,cats:{}};S.v=Math.max(S.v||0,5);
       ui.open=null;ui.hi=null;det.innerHTML='';save();applyMode();applyLang();close();render();toast('Data berhasil dipulihkan',()=>{S=JSON.parse(old);save();applyMode();applyLang();render()})})};
   q('#bkRestore').addEventListener('click',()=>{if(!q('#bkIn').value.trim()){q('#bkE').textContent='Tempel kode cadangan dulu.';q('#bkIn').focus();return}ask()});
 }
@@ -154,11 +155,10 @@ function modeSheet(){const pv=(bg,fg,c2)=>`<span class="pv" style="background:${
   <p class="note">Otomatis mengikuti pengaturan terang/gelap di perangkat Anda.</p>
   <h2>Bahasa</h2><div class="seg"><button data-lang="id" aria-pressed="${(S.lang||'id')==='id'}"><span data-notr>Indonesia</span></button><button data-lang="en" aria-pressed="${S.lang==='en'}"><span data-notr>English</span></button></div>
   <h2>Data</h2><button class="rowbtn" data-backup><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z"/><path d="M4 7v10c0 1.7 3.6 3 8 3s8-1.3 8-3V7M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span>Cadangkan &amp; pulihkan data<small>${S.lastBackup?'Cadangan terakhir: '+fmtD(S.lastBackup):'Belum pernah dicadangkan'}</small></span></button>
-  <button class="rowbtn" data-inq style="margin-top:8px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg><span>${T('Catat otomatis dari SMS & email','Auto-log from SMS & email')}<small>${S.inq?(S.inqLast?T('Aktif · terakhir menerima ','On · last received ')+(()=>{const d=new Date(S.inqLast),t=new Date();return (d.toDateString()===t.toDateString()?'':d.getDate()+' '+BULAN[d.getMonth()]+' ')+String(d.getHours()).padStart(2,'0')+'.'+String(d.getMinutes()).padStart(2,'0')})():T('Aktif · belum menerima pesan','On · nothing received yet')):T('Belum diatur','Not set up')}</small></span></button>
   <button class="rowbtn" data-export style="margin-top:8px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M8.5 12.5l3 4M11.5 12.5l-3 4M14 16.5h2"/></svg><span>${T('Ekspor data','Export data')}<small>${T('Excel yang rapi atau CSV','Formatted Excel or CSV')}</small></span></button>
   <button class="rowbtn" data-reset style="margin-top:8px;color:var(--neg)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Reset semua data<small>Hapus semua kartu, transaksi, target, dan anggaran</small></span></button>`};
   draw();scrim.classList.add('open');
-  sheet.onclick=e=>{if(e.target.closest('[data-pxset2]')){sheet.onclick=null;pxSheet();return}if(e.target.closest('[data-export]')){sheet.onclick=null;exportSheet();return}if(e.target.closest('[data-inq]')){sheet.onclick=null;inqSheet();return}if(e.target.closest('[data-reset]')){sheet.onclick=null;resetSheet();return}if(e.target.closest('[data-backup]')){sheet.onclick=null;backupSheet();return}const lb=e.target.closest('[data-lang]');if(lb){setLang(lb.dataset.lang);draw();return}const b=e.target.closest('[data-md]');if(!b)return;S.mode=b.dataset.md==='auto'?'':b.dataset.md;save();applyMode();render();draw()}}
+  sheet.onclick=e=>{if(e.target.closest('[data-pxset2]')){sheet.onclick=null;pxSheet();return}if(e.target.closest('[data-export]')){sheet.onclick=null;exportSheet();return}if(e.target.closest('[data-reset]')){sheet.onclick=null;resetSheet();return}if(e.target.closest('[data-backup]')){sheet.onclick=null;backupSheet();return}const lb=e.target.closest('[data-lang]');if(lb){setLang(lb.dataset.lang);draw();return}const b=e.target.closest('[data-md]');if(!b)return;S.mode=b.dataset.md==='auto'?'':b.dataset.md;save();applyMode();render();draw()}}
 const EYE=()=>`<button class="rb" data-eye aria-pressed="${!!S.hide}" aria-label="${S.hide?'Tampilkan saldo':'Sembunyikan saldo'}" style="width:44px;height:44px">${S.hide?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a17 17 0 0 1-2.6 3.2M6.6 7.6C4.3 9.2 3 12 3 12s4 6 9 6a8.6 8.6 0 0 0 4-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12s4-6 9-6 9 6 9 6-4 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="3"/></svg>'}</button>`;
 
 /* ---------- budget ---------- */
@@ -223,87 +223,7 @@ const billCard=b=>{const c=card(b.card);return c&&c.kind!=='credit'?c.id:(c?c.id
 function payBillNow(id){const b=S.bills.find(x=>x.id===id);if(!b)return;const st=billState(b);if(st.paid)return;const cid=billCard(b);if(!cid){toast(T('Tambah kartu atau e-wallet dulu.','Add a card or e-wallet first.'));return}
   const t={id:uid(),date:ds(today),type:'out',cat:'tagihan',card:cid,amt:b.amt,note:b.name,bill:b.id};S.tx.push(t);b.paid=b.paid||{};b.paid[st.k]=t.id;save();render();
   toast(T('Tagihan '+b.name+' dibayar','Paid '+b.name),()=>{S.tx=S.tx.filter(x=>x.id!==t.id);if(b.paid[st.k]===t.id)delete b.paid[st.k];save();render()})}
-// ---- inbox: SMS/email texts sent by an iPhone Shortcut to the Worker, picked up here ----
-const INQ_URL=()=>DEF_PX+'/inbox/'+S.inq;
-function newInq(){const a='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789',b=new Uint8Array(20);crypto.getRandomValues(b);return Array.from(b,x=>a[x%a.length]).join('')}
-let inqBusy=false,inqAt=0;
-async function fetchInbox(force){if(!S.inq||inqBusy||!navigator.onLine)return;if(!force&&Date.now()-inqAt<15000)return;inqBusy=true;inqAt=Date.now();
-  try{const r=await fetch(INQ_URL(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const items=(j.items||[]).filter(x=>x&&x.id&&x.text);if(!items.length)return;
-    S.inbox=S.inbox||[];const have=new Set(S.inbox.map(x=>x.id));let n=0;for(const x of items)if(!have.has(x.id)&&(parseNotif(x.text).amt||0)>0){S.inbox.push({id:x.id,t:x.t||Date.now(),text:String(x.text).slice(0,2000)});n++}
-    S.inqLast=Date.now();save();fetch(INQ_URL()+'?ids='+items.map(x=>x.id).join(','),{method:'DELETE'}).catch(()=>{});
-    if(n){render();toast(T(n+' transaksi baru dari SMS/email perlu dicek',n+' new SMS/email transactions to review'))}}
-  catch(e){}finally{inqBusy=false}}
-function inboxHTML(){const n=(S.inbox||[]).length;if(!n)return'';
-  return`<div class="warn" role="status" style="align-items:center"><span>📩</span><span style="flex:1;min-width:0"><b>${n} ${T('transaksi','transaction'+(n>1?'s':''))}</b> ${T('dari SMS/email perlu dicek','from SMS/email to review')}</span><button class="bpay" data-inbox>${T('Cek','Review')}</button></div>`}
-function inboxSheet(){const draw=()=>{const L=(S.inbox||[]).slice().sort((a,b)=>b.t-a.t);
-  if(!L.length){close();render();return}
-  sheet.innerHTML=`<div class="grab"></div><h3>${T('Perlu dicek','To review')}</h3><p class="note" style="margin-top:-4px">${T('Dari SMS/email yang dikirim Pintasan iPhone. Ketuk Catat untuk memeriksa lalu menyimpan.','Sent by your iPhone Shortcut. Tap Log to check and save.')}</p>
-  ${L.map(x=>{const p=parseNotif(x.text);const d=new Date(x.t);return`<div class="box" style="padding:12px 14px;margin-top:10px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><b class="num" style="font-size:18px">${p.amt?(p.type==='in'?'+':'−')+rp(p.amt):T('Nominal tidak terbaca','Amount not found')}</b><small style="color:var(--mut)">${d.getDate()} ${BULAN[d.getMonth()]} · ${String(d.getHours()).padStart(2,'0')}.${String(d.getMinutes()).padStart(2,'0')}</small></div>
-    <div style="color:var(--mut);font-size:13px;margin-top:4px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical">${esc(x.text)}</div>
-    <div class="act" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr);margin-top:10px"><button class="go" data-ixdel="${esc(x.id)}" style="background:var(--sf);color:var(--ink)">${T('Buang','Discard')}</button><button class="go" data-ixlog="${esc(x.id)}">${T('Catat','Log')}</button></div></div>`}).join('')}
-  ${L.length>1?`<button class="go" data-ixall style="margin-top:14px;background:var(--sf);color:var(--neg)">${T('Buang semua','Discard all')}</button>`:''}`};
-  draw();scrim.classList.add('open');
-  sheet.onclick=e=>{let b;
-    if(b=e.target.closest('[data-ixdel]')){S.inbox=S.inbox.filter(x=>x.id!==b.dataset.ixdel);save();draw();render();return}
-    if(e.target.closest('[data-ixall]')){S.inbox=[];save();close();render();toast(T('Antrean dikosongkan','Queue cleared'));return}
-    if(b=e.target.closest('[data-ixlog]')){const x=S.inbox.find(y=>y.id===b.dataset.ixlog);if(!x)return;sheet.onclick=null;addSheet(null,null,null,x.text,x.id)}}}
-async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){}
-  try{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';document.body.appendChild(ta);ta.focus();ta.select();ta.setSelectionRange(0,t.length);const ok=document.execCommand('copy');ta.remove();return ok}catch(e){return false}}
-function inqSheet(){if(!S.inq){S.inq=newInq();save()}let mode='sms';
-  const B=(id,en)=>`<b style="font-size:inherit;font-weight:700">${id}</b>${S.lang==='en'?'':` <span style="color:var(--mut);font-weight:500">(${en})</span>`}`;
-  const short=()=>{const c=S.inq;return '…/inbox/'+c.slice(0,4)+'…'+c.slice(-3)};
-  const li=(x,n)=>`<li style="display:flex;gap:10px;align-items:flex-start;padding:7px 0"><span style="flex:none;width:22px;height:22px;border-radius:50%;background:rgb(127 127 127/.18);display:grid;place-items:center;font-size:12px;font-weight:800">${n}</span><span style="line-height:1.45">${x}</span></li>`;
-  const ol=(L,k0=0)=>`<ol style="list-style:none;padding:0;margin:4px 0 0">${L.map((x,k)=>li(x,k0+k+1)).join('')}</ol>`;
-  const hl=(title,L,k0)=>`<div style="border:1.5px solid #f59e0b;background:rgb(245 158 11/.10);border-radius:14px;padding:4px 12px;margin:6px 0"><div style="font-size:12px;font-weight:800;color:#b45309;padding-top:6px">${title}</div>${ol(L,k0)}</div>`;
-  const stepsA=()=>{const L=[
-    `${T('Buka app','Open the')} ${B('Pintasan','Shortcuts')} → ${T('tab','the')} ${B('Pintasan','Shortcuts')} ${T('(bukan Otomatisasi)','tab (not Automation)')}`,
-    `${T('Ketuk','Tap')} <b>+</b> ${T('di kanan atas. Ketuk judul di atas, ganti nama jadi','at the top right. Tap the title and rename it to')} <code>Kirim ke Wallet</code>`,
-    `${T('Ketuk','Tap')} ${B('Tambah Tindakan','Add Action')} → ${T('cari','search')} <code>URL</code> → ${T('pilih','pick')} ${B('Dapatkan Isi URL','Get Contents of URL')}`,
-    `${T('Ketuk tulisan biru','Tap the blue word')} <b>URL</b> → ${T('tempel alamat dari Langkah 1','paste the address from Step 1')}`,
-    `${T('Ketuk panah','Tap the arrow')} <b>›</b> ${T('di tindakan itu untuk membuka pilihannya','on that action to show its options')}`];
-    const K=[`${B('Metode','Method')} → ${T('pilih','choose')} <b>POST</b>`,
-    `${B('Isi Permintaan','Request Body')} → ${T('pilih','choose')} <b>JSON</b>`,
-    `${T('Ketuk','Tap')} ${B('Tambah Bidang Baru','Add new field')} → ${B('Teks','Text')}`,
-    `${T('Kolom','In')} ${B('Kunci','Key')} ${T('ketik','type')} <code>text</code>. ${T('Kolom','In')} ${B('Teks','Text')} ${T('ketuk lalu pilih','tap, then choose')} ${B('Input Pintasan','Shortcut Input')}`];
-    return ol(L)+hl(T('PALING SERING SALAH, PERIKSA LAGI','MOST COMMON MISTAKES, DOUBLE-CHECK'),K,L.length)+ol([`${T('Ketuk','Tap')} ${B('Selesai','Done')}`],L.length+K.length)};
-  const stepsB=()=>{const L=[
-    `${T('Di app','In')} ${B('Pintasan','Shortcuts')}, ${T('buka tab','open the')} ${B('Otomatisasi','Automation')} → ${T('ketuk','tap')} <b>+</b>`,
-    mode==='sms'?`${T('Pilih','Choose')} ${B('Pesan','Message')}`:`${T('Pilih','Choose')} ${B('Email','Email')}`,
-    mode==='sms'?`${T('Ketuk','Tap')} ${B('Pengirim','Sender')} → ${T('tambahkan semua nomor atau nama pengirim SMS bank dan e-wallet sekaligus','add every bank and e-wallet SMS sender at once')}`
-      :`${T('Ketuk','Tap')} ${B('Pengirim','Sender')} → ${T('tambahkan semua alamat email bank dan e-wallet sekaligus, persis seperti yang tertera di email notifikasinya','add every bank and e-wallet email at once, exactly as shown in their notification emails')}. ${T('Biarkan','Leave')} ${B('Subjek Berisi','Subject Contains')} ${T('kosong','empty')}`,
-    `${T('Pilih','Choose')} ${B('Jalankan Segera','Run Immediately')} → ${B('Berikutnya','Next')} → ${B('Otomatisasi Kosong Baru','New Blank Automation')}`,
-    `${T('Ketuk','Tap')} ${B('Tambah Tindakan','Add Action')} → ${T('cari','search')} <code>${T('Jalankan Pintasan','Run Shortcut')}</code> → ${T('pilih','pick')} ${B('Jalankan Pintasan','Run Shortcut')}`,
-    `${T('Ketuk tulisan biru','Tap the blue word')} ${B('Pintasan','Shortcut')} → ${T('pilih','choose')} <b>Kirim ke Wallet</b>`,
-    `${T('Ketuk','Tap')} ${B('Selesai','Done')}`];
-    return ol(L)+`<p class="note" style="margin:6px 0 0">${T('Cukup satu otomatisasi untuk','One automation covers all')} ${mode==='sms'?'SMS':'email'} ${T('semua bank. Kalau nanti ada bank baru, buka otomatisasi ini dan tambahkan pengirimnya. Pesan tanpa nominal Rupiah (misalnya promo) dibuang otomatis oleh app.','banks. For a new bank later, open this automation and add the sender. Messages without a Rupiah amount (like promos) are dropped by the app.')}</p>`};
-  const card=(n,title,body)=>`<div class="box" style="padding:14px 16px;margin-top:12px"><div style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><span style="min-width:26px;height:26px;padding:0 6px;border-radius:13px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800;font-size:13px">${n}</span><b style="font-size:17px">${title}</b></div>${body}</div>`;
-  const draw=()=>{sheet.innerHTML=`<div class="grab"></div><h3>${T('Catat otomatis dari SMS & email','Auto-log from SMS & email')}</h3>
-  <p class="note" style="margin-top:-4px">${T('SMS atau email transaksi dari bank dikirim otomatis oleh Pintasan iPhone. Saat Wallet dibuka, transaksinya muncul di daftar Perlu dicek.','Bank SMS or email is sent automatically by an iPhone Shortcut. When Wallet opens, it shows up under To review.')}</p>
-  ${card(1,T('Salin alamat pribadi','Copy your private address'),`<p class="note" style="margin:0 0 10px">${T('Alamat ini khusus untuk HP ini. Jangan dibagikan.','This address is only for this phone. Do not share it.')}</p>
-    <div style="font-family:ui-monospace,Menlo,monospace;font-size:14px;color:var(--mut);margin-bottom:10px">${esc(short())}</div>
-    <button class="go" id="inqCp" type="button">${T('Salin alamat','Copy address')}</button>`)}
-  ${card('2a',T('Buat Pintasan "Kirim ke Wallet"','Create the "Kirim ke Wallet" Shortcut'),`<p class="note" style="margin:0 0 4px">${T('Cukup sekali. Pintasan ini dipakai oleh otomatisasi di langkah 2b.','Only once. The automation in step 2b uses it.')}</p>${stepsA()}`)}
-  ${card('2b',T('Buat otomatisasi','Create the automation'),`<div class="seg" id="inqMode" style="margin-bottom:4px"><button type="button" data-im="sms" aria-pressed="${mode==='sms'}">SMS</button><button type="button" data-im="email" aria-pressed="${mode==='email'}">Email</button></div>${stepsB()}`)}
-  ${card(3,T('Uji','Test'),`<p class="note" style="margin:0 0 10px">${T('Pastikan Worker tersambung. Transaksi uji Rp 12.345 akan muncul di daftar Perlu dicek.','Checks the Worker. A test transaction of Rp 12.345 appears under To review.')}</p>
-    <button class="go" id="inqTest" type="button" style="background:rgb(127 127 127/.16);color:var(--ink)">${T('Kirim pesan uji','Send a test message')}</button><div id="inqSt" class="note" style="margin-top:8px;min-height:1.2em"></div>`)}
-  <h2 style="margin-top:22px">${T('Lainnya','More')}</h2>
-  <div class="act" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><button class="go" id="inqNew" type="button" style="background:var(--sf);color:var(--ink);font-size:14px">${T('Buat alamat baru','New address')}</button><button class="go" id="inqOff" type="button" style="background:var(--sf);color:var(--neg);font-size:14px">${T('Matikan fitur','Turn off')}</button></div>`;
-  const q=x=>sheet.querySelector(x);
-  q('#inqCp').onclick=async()=>{const b=q('#inqCp');const ok=await copyText(INQ_URL());
-    if(ok){b.textContent=T('✓ Tersalin','✓ Copied');b.style.background='#16a34a';b.style.color='#fff';toast(T('Alamat tersalin','Address copied'));setTimeout(()=>{if(b.isConnected){b.textContent=T('Salin alamat','Copy address');b.style.background='';b.style.color=''}},2000)}
-    else toast(T('Gagal menyalin. Coba lagi.','Could not copy. Try again.'))};
-  q('#inqMode').onclick=e=>{const b=e.target.closest('[data-im]');if(b&&b.dataset.im!==mode){mode=b.dataset.im;const y=sheet.scrollTop;draw();sheet.scrollTop=y}};
-  q('#inqTest').onclick=async()=>{const st=q('#inqSt');st.style.color='';st.textContent=T('Mengirim…','Sending…');
-    try{const r=await fetch(INQ_URL(),{method:'POST',body:JSON.stringify({text:T('Uji Wallet: Transaksi Rp 12.345 di TOKO CONTOH','Wallet test: purchase Rp 12.345 at SAMPLE STORE')})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('HTTP '+r.status));
-      st.textContent=T('Terkirim. Memeriksa…','Sent. Checking…');await new Promise(z=>setTimeout(z,1200));const before=(S.inbox||[]).length;await fetchInbox(true);
-      if((S.inbox||[]).length>before){st.style.color='#16a34a';st.textContent=T('✓ Berhasil, transaksi uji masuk. Buang di daftar Perlu dicek.','✓ Works. The test arrived; discard it under To review.')}
-      else{st.style.color='#16a34a';st.textContent=T('✓ Terkirim ke Worker. Akan muncul saat app dibuka berikutnya.','✓ Sent to the Worker. It will show next time the app opens.')}}
-    catch(e){st.style.color='var(--neg)';st.textContent=T('✗ Gagal: ','✗ Failed: ')+(navigator.onLine?String(e.message||e):T('tidak ada internet','no internet'))}};
-  q('#inqNew').onclick=()=>{if(!window.confirm(T('Alamat lama berhenti berfungsi dan Pintasan harus diperbarui. Lanjutkan?','The old address stops working and the Shortcut must be updated. Continue?')))return;S.inq=newInq();save();draw();toast(T('Alamat baru dibuat. Perbarui URL di Pintasan.','New address made. Update the Shortcut URL.'))};
-  q('#inqOff').onclick=()=>{if(!window.confirm(T('Matikan catat otomatis? Pintasan yang sudah dibuat tidak akan berfungsi.','Turn off auto-log? Existing Shortcuts will stop working.')))return;S.inq='';save();close();toast(T('Catat otomatis dimatikan','Auto-log turned off'))}};
-  draw();scrim.classList.add('open')}
-function billAlertHTML(){return inboxHTML()+billAlertHTML0()}
-function billAlertHTML0(){const L=(S.bills||[]).map(b=>[b,billState(b)]).filter(([,st])=>!st.paid&&st.diff<=1).sort((a,b)=>a[1].diff-b[1].diff);if(!L.length)return'';
+function billAlertHTML(){const L=(S.bills||[]).map(b=>[b,billState(b)]).filter(([,st])=>!st.paid&&st.diff<=1).sort((a,b)=>a[1].diff-b[1].diff);if(!L.length)return'';
   return L.map(([b,st])=>`<div class="warn${st.diff<0?' bad':''}" role="status" style="align-items:center"><span>🔔</span><span style="flex:1;min-width:0"><b>${esc(billTxt(st))}:</b> ${esc(b.name)} <span class="num">${rp(b.amt)}</span></span><button class="bpay" data-paybill="${esc(b.id)}">${T('Bayar','Pay')}</button></div>`).join('')}
 function billsHTML(){const L=(S.bills||[]).map(b=>[b,billState(b)]).sort((a,b)=>(a[1].paid-b[1].paid)||(a[1].diff-b[1].diff));
   const unpaid=L.filter(x=>!x[1].paid).reduce((a,[b])=>a+b.amt,0);
@@ -998,7 +918,7 @@ function parseNotif(raw){
   if(d&&!isNaN(d)&&d<=today&&(today-d)<400*864e5)r.date=ds(d);
   return r;
 }
-function addSheet(pre,ed,ptype,ptext,inq){
+function addSheet(pre,ed,ptype,ptext){
   let parsedNote=null;let type=ed?ed.type:(ptype||'out'),cat=ed?ed.cat:'makan',ncOpen=false,ncCol=PAL[(S.cats||[]).length%PAL.length];
   const src=S.cards.filter(c=>c.kind!=='credit');
   const q=x=>sheet.querySelector(x);
@@ -1061,7 +981,7 @@ function addSheet(pre,ed,ptype,ptext,inq){
     if(type==='tf'&&(!card||!to||card===to))return err('Pilih kartu asal dan tujuan yang berbeda.');
     const key=x=>x[0]+(x[1]>=1?'!':'');const before=budgetWarn().map(key);
     const data=type==='tf'?{type,cat:'transfer',card,to,amt,note,date}:{type,cat,card,amt,note,date};
-    let nb=null;if(ed){delete ed.to;Object.assign(ed,data)}else{const nt={id:uid(),...data};S.tx.push(nt);if(inq&&S.inbox)S.inbox=S.inbox.filter(x=>x.id!==inq);
+    let nb=null;if(ed){delete ed.to;Object.assign(ed,data)}else{const nt={id:uid(),...data};S.tx.push(nt);
       if(type==='out'&&cat==='tagihan'&&q('#rbOn')?.checked){const day=+q('#rbD').value;const dd=pd(date);nb={id:'b'+uid(),name:note||CATS.tagihan[0],amt,day,card:card,paid:{}};nb.paid[mk(dueIn(nb,dd.getFullYear(),dd.getMonth()))]=nt.id;nt.bill=nb.id;S.bills.push(nb)}}
     if(type!=='tf'&&note&&(parsedNote||ed)){S.learn=S.learn||{};S.learn[nkey(note)]=cat}
     save();close();if(ui.v==='spend')ui.m=periodOf(pd(date)).s;render();
@@ -1188,7 +1108,6 @@ document.getElementById('addBtn').addEventListener('click',()=>addSheet());
 app.addEventListener('click',e=>{
   const t=e.target;let b;
   if(b=t.closest('[data-paybill]')){payBillNow(b.dataset.paybill)}
-  if(t.closest('[data-inbox]')){inboxSheet()}
   else if(b=t.closest('[data-bill]')){billSheet(b.dataset.bill)}
   else if(t.closest('#addBill')){billSheet()}
   else if(b=t.closest('[data-pstart]')){pStartSheet()}
@@ -1258,7 +1177,6 @@ ui.anim=true;render();
   document.addEventListener('visibilitychange',()=>{if(document.hidden)hid=Date.now();else back()});
   addEventListener('pagehide',()=>{if(!hid)hid=Date.now()});addEventListener('pageshow',e=>{if(e.persisted)back()});
   window.__splash=play})();
-setTimeout(()=>fetchInbox(true),2600);document.addEventListener('visibilitychange',()=>{if(!document.hidden)fetchInbox()});addEventListener('online',()=>fetchInbox(true));
 try{const qp=new URLSearchParams(location.search).get('catat');if(qp){history.replaceState(null,'',location.pathname+location.hash);setTimeout(()=>addSheet(null,null,null,qp),300)}}catch(e){}
 try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/(^|\.)claude\.ai$/.test(location.hostname)&&window.self===window.top){const sw=navigator.serviceWorker;sw.register('sw.js',{updateViaCache:'none'}).catch(()=>{});sw.addEventListener('message',e=>{if(!e.data||e.data.type!=='updated')return;window.__upd=true;if(window.__spOn&&performance.now()-(window.__spT||0)<1100)location.reload()})}}catch(e){}
 }
