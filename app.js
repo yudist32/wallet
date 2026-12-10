@@ -63,7 +63,7 @@ if(S.v<7){if(!Array.isArray(S.bills))S.bills=[];if(!S.sample){const SN={b1:'Sewa
 if('inq' in S||'inbox' in S||'inqLast' in S){delete S.inq;delete S.inbox;delete S.inqLast;save()}
 if(S.calSub){const cs=S.calSub;delete S.calSub;save();try{const base=String(S.pxUrl==null?(/^yudist32\.github\.io$/i.test(location.hostname)?'https://dompet-harga.yudis4636.workers.dev':''):S.pxUrl).trim().replace(/\/+$/,'');if(base)fetch(base+'/cal/'+cs.id,{method:'DELETE',headers:{'X-Key':cs.key}}).catch(()=>{})}catch(e){}}
 const ui={v:'spend',m:null,kind:'debit',hi:null,open:null,deal:true};
-try{const h=location.hash.slice(1);if(['budget','spend','cards','goals'].includes(h))ui.v=h;if(h==='bills')ui.v='budget'}catch(e){}
+try{if(location.hash==='#bills')ui.v='budget';else if(location.hash&&location.hash!=='#spend')history.replaceState(null,'',location.pathname+location.search+'#spend')}catch(e){}
 
 const app=document.getElementById('app');
 const card=id=>S.cards.find(c=>c.id===id);
@@ -861,6 +861,10 @@ function go(v){const dir=Math.sign(VIEWS.indexOf(v)-VIEWS.indexOf(ui.v));ui.v=v;
 
 const scrim=document.getElementById('scrim'),sheet=document.getElementById('sheet');
 let closeT=null;
+// back to a clean Pengeluaran screen; used when the splash plays again after a long break
+function goHome(){try{if(scrim.classList.contains('open')){sheet.onclick=null;sheet.innerHTML='';sheet.classList.remove('closing');scrim.classList.remove('open','closing')}}catch(e){}
+  ui.open=null;ui.hi=null;ui.day=null;ui.cal=false;ui.m=null;ui.kind='debit';ui.v='spend';ui.deal=true;try{det.innerHTML=''}catch(e){}
+  try{history.replaceState(null,'','#spend')}catch(e){}try{app.scrollTop=0;scrollTo(0,0)}catch(e){}render()}
 const close=()=>{sheet.onclick=null;if(!scrim.classList.contains('open')){sheet.innerHTML='';return}sheet.classList.add('closing');scrim.classList.add('closing');clearTimeout(closeT);
   closeT=setTimeout(()=>{closeT=null;sheet.classList.remove('closing');scrim.classList.remove('open','closing');sheet.innerHTML=''},220)};
 new MutationObserver(()=>{if(closeT&&sheet.childElementCount){clearTimeout(closeT);closeT=null;sheet.classList.remove('closing');scrim.classList.remove('closing');scrim.classList.add('open');sheet.style.animation='none';void sheet.offsetWidth;sheet.style.animation=''}}).observe(sheet,{childList:true});
@@ -1173,7 +1177,7 @@ ui.anim=true;render();
   const ap=document.querySelector('.app');if(ap)ap.animate([{transform:'scale(.97)',opacity:lt?1:.6},{transform:'none',opacity:1}],{duration:540,delay:H+TO,easing:E,fill:'backwards'});
   out.onfinish=()=>done(me);setTimeout(()=>done(me),5000)})}
   play();
-  let hid=0;const back=()=>{if(hid&&Date.now()-hid>=60000){if(window.__upd){location.reload();return}play();try{navigator.serviceWorker.controller&&navigator.serviceWorker.controller.postMessage('check')}catch(e){}}hid=0};
+  let hid=0;const back=()=>{if(hid&&Date.now()-hid>=120000){if(window.__upd){location.reload();return}play();requestAnimationFrame(()=>{try{goHome()}catch(e){}});try{navigator.serviceWorker.controller&&navigator.serviceWorker.controller.postMessage('check')}catch(e){}}hid=0};
   document.addEventListener('visibilitychange',()=>{if(document.hidden)hid=Date.now();else back()});
   addEventListener('pagehide',()=>{if(!hid)hid=Date.now()});addEventListener('pageshow',e=>{if(e.persisted)back()});
   window.__splash=play})();
