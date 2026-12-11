@@ -189,6 +189,8 @@ function resetSheet(){
 }
 function syncTC(){const m=S.mode==='light'||S.mode==='dark'?S.mode:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');const c=window.__spOn?__spC():m==='dark'?'#0b0a12':'#f3eff5';const t=document.getElementById('tcolor');if(t&&t.content!==c)t.content=c}
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncTC)}catch(e){}
+function addBack(fn){const g=sheet.querySelector('.grab');if(!g||sheet.querySelector('.sbk'))return;const b=document.createElement('button');b.type='button';b.className='sbk';b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>'+T('Pengaturan','Settings');
+  b.addEventListener('click',e=>{e.stopPropagation();sheet.onclick=null;const h=sheet.offsetHeight;fn();sheet.animate([{opacity:.4,transform:'translateX(-14px)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.2,.8,.2,1)'})});g.after(b)}
 function modeSheet(){const pv=(bg,fg,c2)=>`<span class="pv" style="background:${bg}"><i style="background:${fg};width:60%"></i><i style="background:${c2}"></i><i style="background:${c2};width:80%"></i></span>`;
   const draw=()=>{const m=S.mode||'auto';sheet.innerHTML=`<div class="grab"></div><h3>Pengaturan</h3><h2 style="margin-top:4px">Tampilan</h2><div class="mopt">
   <button data-md="auto" aria-pressed="${m==='auto'}"><span class="pv" style="background:linear-gradient(135deg,#fff 50%,#0c0c0e 50%)"><i style="background:#888;width:60%"></i><i style="background:#999"></i><i style="background:#999;width:80%"></i></span>Otomatis</button>
@@ -201,7 +203,7 @@ function modeSheet(){const pv=(bg,fg,c2)=>`<span class="pv" style="background:${
   <button class="rowbtn" data-export style="margin-top:8px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M8.5 12.5l3 4M11.5 12.5l-3 4M14 16.5h2"/></svg><span>${T('Ekspor data','Export data')}<small>${T('Excel yang rapi atau CSV','Formatted Excel or CSV')}</small></span></button>
   <button class="rowbtn" data-reset style="margin-top:8px;color:var(--neg)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Reset semua data<small>Hapus semua kartu, transaksi, target, dan anggaran</small></span></button>`};
   draw();scrim.classList.add('open');
-  sheet.onclick=e=>{if(e.target.closest('[data-pxset2]')){sheet.onclick=null;pxSheet();return}if(e.target.closest('[data-export]')){sheet.onclick=null;exportSheet();return}if(e.target.closest('[data-reset]')){sheet.onclick=null;resetSheet();return}if(e.target.closest('[data-backup]')){sheet.onclick=null;backupSheet();return}if(e.target.closest('[data-inq]')){sheet.onclick=null;inqSheet();return}const lb=e.target.closest('[data-lang]');if(lb){setLang(lb.dataset.lang);draw();return}const b=e.target.closest('[data-md]');if(!b)return;S.mode=b.dataset.md==='auto'?'':b.dataset.md;save();applyMode();render();draw()}}
+  const sub=f=>{sheet.onclick=null;f();addBack(modeSheet)};sheet.onclick=e=>{if(e.target.closest('[data-pxset2]')){sub(pxSheet);return}if(e.target.closest('[data-export]')){sub(exportSheet);return}if(e.target.closest('[data-reset]')){sub(resetSheet);return}if(e.target.closest('[data-backup]')){sub(backupSheet);return}if(e.target.closest('[data-inq]')){sub(inqSheet);return}const lb=e.target.closest('[data-lang]');if(lb){setLang(lb.dataset.lang);draw();return}const b=e.target.closest('[data-md]');if(!b)return;S.mode=b.dataset.md==='auto'?'':b.dataset.md;save();applyMode();render();draw()}}
 const EYE=()=>`<button class="rb" data-eye aria-pressed="${!!S.hide}" aria-label="${S.hide?'Tampilkan saldo':'Sembunyikan saldo'}" style="width:44px;height:44px">${S.hide?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a17 17 0 0 1-2.6 3.2M6.6 7.6C4.3 9.2 3 12 3 12s4 6 9 6a8.6 8.6 0 0 0 4-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12s4-6 9-6 9 6 9 6-4 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="3"/></svg>'}</button>`;
 
 /* ---------- budget ---------- */
@@ -1310,6 +1312,19 @@ function catSheet(editId){
     if(ed)Object.assign(ed,{name:n,color:col,icon:icn});else S.cats.push({id:'u'+uid(),name:n,color:col,type:typ,icon:icn});
     syncCats();save();render();catSheet();toast(ed?'Kategori diperbarui':'Kategori '+n+' ditambahkan')});
 }
+function animDel(id){if(flyBusy)flyBusy();ui.open=null;const sec=det.querySelector('.detail'),dim=det.querySelector('.dim'),fl=sec&&sec.querySelector('.flip');
+  const before=new Map([...app.querySelectorAll('.stack [data-card]')].map(b=>[b.dataset.card,b.getBoundingClientRect().top]));
+  const fin=()=>{det.innerHTML='';det.style.pointerEvents='';render();let i=0;
+    for(const b of app.querySelectorAll('.stack [data-card]')){const y0=before.get(b.dataset.card);if(y0==null)continue;const dy=y0-b.getBoundingClientRect().top;if(Math.abs(dy)<1)continue;
+      b.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:560,delay:i++*45,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'})}};
+  if(!sec||!fl||matchMedia('(prefers-reduced-motion: reduce)').matches){fin();return}
+  det.style.pointerEvents='none';
+  for(const x of sec.querySelectorAll(':scope > *'))if(!x.contains(fl))x.animate([{opacity:1},{opacity:0}],{duration:180,easing:'ease-out',fill:'forwards'});
+  for(let x=fl.parentElement;x&&x!==sec;x=x.parentElement)for(const y of x.children)if(y!==fl&&!y.contains(fl))y.animate([{opacity:1},{opacity:0}],{duration:180,easing:'ease-out',fill:'forwards'});
+  sec.style.background='transparent';sec.style.boxShadow='none';sec.style.backdropFilter='none';sec.style.webkitBackdropFilter='none';
+  const a=fl.animate([{transform:'none',opacity:1,filter:'blur(0px)'},{transform:'scale(.97)',opacity:1,filter:'blur(0px)',offset:.25},{transform:'translateY(-8px) scale(.9)',opacity:0,filter:'blur(3px)'}],{duration:480,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
+  if(dim)dim.animate([{opacity:getComputedStyle(dim).opacity},{opacity:0}],{duration:480,delay:80,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
+  let done=false;const go=()=>{if(done)return;done=true;fin()};a.onfinish=go;setTimeout(go,750)}
 function delSheet(c){
   const n=S.tx.filter(t=>touches(t,c.id)).length;
   sheet.innerHTML=`<div class="grab"></div><h3>Hapus ${esc(c.bank+' '+c.name)}?</h3><p style="color:var(--mut);margin:0 0 16px">${n?n+' transaksi di kartu ini ikut terhapus.':'Belum ada transaksi di kartu ini.'}</p><button class="go del" id="cdel">Hapus kartu</button><button class="go" id="ccan" style="background:var(--sf);color:var(--ink);margin-top:8px">Batal</button>`;
@@ -1317,7 +1332,7 @@ function delSheet(c){
   sheet.querySelector('#ccan').addEventListener('click',close);
   sheet.querySelector('#cdel').addEventListener('click',()=>{const old=JSON.stringify(S);const gone=new Set(S.tx.filter(t=>touches(t,c.id)).map(t=>t.id));
     S.cards=S.cards.filter(x=>x.id!==c.id);S.tx=S.tx.filter(t=>!gone.has(t.id));for(const b of S.bills)for(const k in b.paid)if(gone.has(b.paid[k]))delete b.paid[k];
-    save();close();closeDetail();toast('Kartu dihapus',()=>{S=JSON.parse(old);save();render()})});
+    save();close();animDel(c.id);toast('Kartu dihapus',()=>{S=JSON.parse(old);save();ui.anim=true;render()})});
 }
 det.addEventListener('click',e=>{const t=e.target;const c=card(ui.open);if(!c)return;let b;
   if(t.closest('[data-x]'))closeDetail();
