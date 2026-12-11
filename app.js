@@ -1315,52 +1315,9 @@ function delSheet(c){
   sheet.innerHTML=`<div class="grab"></div><h3>Hapus ${esc(c.bank+' '+c.name)}?</h3><p style="color:var(--mut);margin:0 0 16px">${n?n+' transaksi di kartu ini ikut terhapus.':'Belum ada transaksi di kartu ini.'}</p><button class="go del" id="cdel">Hapus kartu</button><button class="go" id="ccan" style="background:var(--sf);color:var(--ink);margin-top:8px">Batal</button>`;
   scrim.classList.add('open');
   sheet.querySelector('#ccan').addEventListener('click',close);
-  sheet.querySelector('#cdel').addEventListener('click',()=>{
-    const old=JSON.stringify(S);
-    const id=c.id;
-    const gone=new Set(S.tx.filter(t=>touches(t,id)).map(t=>t.id));
-    const commit=()=>{
-      S.cards=S.cards.filter(x=>x.id!==id);
-      S.tx=S.tx.filter(t=>!gone.has(t.id));
-      for(const b of S.bills)for(const k in b.paid)if(gone.has(b.paid[k]))delete b.paid[k];
-      save();
-      render();
-      toast('Kartu dihapus',()=>{S=JSON.parse(old);save();ui.deal=true;render()});
-    };
-
-    close();
-    if(flyBusy)flyBusy();
-    ui.open=null;
-    const sec=det.querySelector('.detail'),dim=det.querySelector('.dim');
-    if(sec){
-      det.style.pointerEvents='none';
-      sec.animate([{transform:'none',opacity:1},{transform:'translateY(32%)',opacity:0}],{duration:220,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'});
-      if(dim)dim.animate([{opacity:1},{opacity:0}],{duration:220,easing:'ease-out',fill:'forwards'}).onfinish=()=>{if(!ui.open)det.innerHTML=''};
-    }
-
-    setTimeout(()=>{
-      const sb=slotBtn(id);
-      if(!sb){commit();return}
-      sb.classList.remove('away','lift');
-      const slot=sb.parentElement;
-
-      const cardAnim=sb.animate([
-        {transform:'translateY(0) scale(1) rotate(0deg)',opacity:1},
-        {transform:'translateY(-14px) scale(1.02) rotate(-1.5deg)',opacity:1,offset:.28},
-        {transform:'translateX(115%) translateY(-24px) scale(.9) rotate(8deg)',opacity:0}
-      ],{duration:380,easing:'cubic-bezier(.32,.72,.24,1)',fill:'forwards'});
-
-      setTimeout(()=>{
-        slot.style.height=slot.offsetHeight+'px';
-        slot.offsetHeight;
-        slot.style.height='0px';
-        slot.style.opacity='0';
-        slot.style.pointerEvents='none';
-      },110);
-
-      cardAnim.onfinish=commit;
-    },180);
-  });
+  sheet.querySelector('#cdel').addEventListener('click',()=>{const old=JSON.stringify(S);const gone=new Set(S.tx.filter(t=>touches(t,c.id)).map(t=>t.id));
+    S.cards=S.cards.filter(x=>x.id!==c.id);S.tx=S.tx.filter(t=>!gone.has(t.id));for(const b of S.bills)for(const k in b.paid)if(gone.has(b.paid[k]))delete b.paid[k];
+    save();close();closeDetail();toast('Kartu dihapus',()=>{S=JSON.parse(old);save();render()})});
 }
 det.addEventListener('click',e=>{const t=e.target;const c=card(ui.open);if(!c)return;let b;
   if(t.closest('[data-x]'))closeDetail();
