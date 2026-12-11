@@ -386,6 +386,20 @@ function openDetail(id){if(flyBusy)flyBusy();ui.open=id;det.style.pointerEvents=
   if(onScreen(r0)&&fl){fl.classList.add('hold');const g=ghostFrom(src,r0);const ga=flyTo(g,r0,r1,440);
     const done=()=>{g.remove();fl.classList.remove('hold');flyBusy=null};ga.onfinish=done;flyBusy=()=>{ga.cancel();pa.cancel();done();fin()}}
   requestAnimationFrame(()=>animIn(det,160));setTimeout(()=>det.querySelector('[data-x].rb')?.focus({preventScroll:true}),50)}
+// swipe the card detail down to close it; card and panel follow the finger
+(()=>{let d=null;
+  det.addEventListener('touchstart',e=>{const sec=e.target.closest('.detail');if(!sec||!ui.open||e.touches.length>1||flyBusy){d=null;return}
+    if(e.target.closest('input,textarea,select'))return;const t=e.touches[0];d={sec,dim:det.querySelector('.dim'),y0:t.clientY,x0:t.clientX,t0:performance.now(),on:false,dy:0}},{passive:true});
+  det.addEventListener('touchmove',e=>{if(!d)return;const t=e.touches[0],dy=t.clientY-d.y0,dx=t.clientX-d.x0;
+    if(!d.on){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;if(dy>0&&Math.abs(dy)>Math.abs(dx)&&d.sec.scrollTop<=0){d.on=true;d.y0=t.clientY-8;d.t0=performance.now();d.sec.classList.add('moving')}else{d=null;return}}
+    e.preventDefault();d.dy=Math.max(0,t.clientY-d.y0);const h=d.sec.getBoundingClientRect().height||1;
+    d.sec.style.transition='none';d.sec.style.transform=`translateY(${d.dy}px)`;if(d.dim)d.dim.style.opacity=String(Math.max(0,1-d.dy/h*1.2))},{passive:false});
+  const end=()=>{if(!d)return;const x=d;d=null;if(!x.on)return;const f=ev=>{ev.stopPropagation();ev.preventDefault()};document.addEventListener('click',f,{capture:true,once:true});setTimeout(()=>document.removeEventListener('click',f,true),400);
+    const h=x.sec.getBoundingClientRect().height||1,v=x.dy/Math.max(1,performance.now()-x.t0);
+    if(x.dy>h*.2||(v>.5&&x.dy>50)){closeDetail()}
+    else{x.sec.style.transition='transform .32s cubic-bezier(.2,.9,.25,1)';x.sec.style.transform='';if(x.dim){x.dim.style.transition='opacity .32s';x.dim.style.opacity=''}
+      setTimeout(()=>{x.sec.style.transition='';x.sec.classList.remove('moving');if(x.dim)x.dim.style.transition=''},340)}};
+  det.addEventListener('touchend',end);det.addEventListener('touchcancel',end)})();
 function closeDetail(){if(!ui.open)return;if(flyBusy)flyBusy();const id=ui.open;ui.open=null;
   const sec=det.querySelector('.detail'),dim=det.querySelector('.dim'),fl=det.querySelector('.flip');const sb=slotBtn(id);
   const end=()=>{if(!ui.open)det.innerHTML='';const b=slotBtn(id);if(b)b.classList.remove('away');flyBusy=null;if(!card(id)&&!ui.open)render()};
@@ -393,8 +407,9 @@ function closeDetail(){if(!ui.open)return;if(flyBusy)flyBusy();const id=ui.open;
   det.style.pointerEvents='none';
   const front=fl&&fl.querySelector('.in>.card');const r0=front&&!fl.classList.contains('back')?front.getBoundingClientRect():null;
   let r1=null;if(sb){sb.style.transition='none';sb.classList.remove('lift');r1=sb.querySelector('.card')?.getBoundingClientRect();sb.offsetWidth;sb.style.transition=''}
-  const pa=sec.animate([{transform:'none',opacity:1},{transform:'translateY(36%)',opacity:0}],{duration:230,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'});
-  dim.animate([{opacity:1},{opacity:0}],{duration:230,easing:'ease-out',fill:'forwards'});
+  const t0=sec.style.transform||'none',o0=dim&&dim.style.opacity!==''?+dim.style.opacity:1;
+  const pa=sec.animate([{transform:t0,opacity:1},{transform:(t0==='none'?'':t0+' ')+'translateY(36%)',opacity:0}],{duration:230,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'});
+  if(dim)dim.animate([{opacity:o0},{opacity:0}],{duration:230,easing:'ease-out',fill:'forwards'});
   if(onScreen(r0)&&onScreen(r1)){fl.classList.add('hold');const g=ghostFrom(front,r0),w=g._w;
     const F=460,nx=sb.parentElement.nextElementSibling?.querySelector('[data-card]')?.getBoundingClientRect(),C=nx?350:0,D=F+C,o=F/D;
     const A=`translate(${r0.left}px,${r0.top}px) scale(${r0.width/w})`,B=`translate(${r1.left}px,${r1.top}px) scale(${r1.width/w})`;
